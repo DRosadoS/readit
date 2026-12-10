@@ -1,0 +1,62 @@
+# ReadIt
+
+Lector de libros electrónicos para Windows, inspirado en Apple Books y Foliate.
+Construido con **Tauri 2 + React + TypeScript** y **[foliate-js](https://github.com/johnfactotum/foliate-js)** como motor de lectura.
+
+- Biblioteca con portadas, «Seguir leyendo», orden y búsqueda. Los libros se copian a la carpeta de la app (`%APPDATA%\com.readit.desktop\library`) y se detectan duplicados por hash.
+- Formatos: EPUB, MOBI, AZW3, FB2/FBZ y CBZ.
+- Lector paginado (1 o 2 columnas) o con desplazamiento; temas Claro, Sepia, Gris, Oscuro, Negro o Auto; fuente, tamaño, interlineado, márgenes, justificado y guiones.
+- Subrayados en 5 colores (o línea), notas, marcadores y exportación a Markdown.
+- Búsqueda en el libro con resultados por capítulo; notas al pie en ventana emergente.
+- Colecciones (arrastra libros a la barra lateral), estantes Leyendo / Quiero leer / Terminados.
+- Estadísticas: meta diaria, rachas, minutos por día y tiempo por libro.
+- «Abrir con ReadIt» para archivos .epub (asociación de archivos del instalador).
+
+## Requisitos
+
+- Node.js 20+ y npm
+- Rust (toolchain `stable-msvc`) y Visual Studio Build Tools con «Desarrollo de escritorio con C++»
+- WebView2 (incluido en Windows 11)
+
+## Desarrollo
+
+```sh
+git submodule update --init   # descarga foliate-js en src/vendor/foliate-js
+npm install
+npm run tauri dev             # abre la app con recarga en caliente
+```
+
+Otras órdenes:
+
+```sh
+npm test                      # tests unitarios (Vitest)
+npm run typecheck             # comprobación de tipos
+cd src-tauri && cargo test    # tests de Rust
+npm run tauri build           # instalador MSI y NSIS en src-tauri/target/release/bundle/
+```
+
+## Atajos del lector
+
+| Tecla | Acción |
+|---|---|
+| ← → / Re Pág Av Pág / Espacio / rueda | Pasar página |
+| Ctrl+F | Buscar en el libro |
+| Ctrl+D | Añadir o quitar marcador |
+| Ctrl+ + / Ctrl+ − | Tamaño de letra |
+| F11 | Pantalla completa |
+| Esc | Cerrar panel, nota o selección |
+
+## Estructura
+
+```
+src/
+  app/        barra de título, diálogos, avisos, raíz
+  db/         acceso a SQLite (tauri-plugin-sql)
+  library/    biblioteca, importación, colecciones
+  reader/     lector: controlador de foliate-js, paneles, estilos
+  stats/      estadísticas y gráficos
+  vendor/     foliate-js (submódulo git)
+src-tauri/    backend Rust: importación de archivos, migraciones, ventana
+```
+
+Los scripts que traigan los EPUB se bloquean con la Content Security Policy de la app, como recomienda foliate-js.

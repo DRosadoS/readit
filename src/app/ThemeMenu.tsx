@@ -1,0 +1,49 @@
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { DropdownMenu } from 'radix-ui'
+import { APP_THEMES, type AppTheme } from '../lib/appTheme'
+import { useSettings } from '../stores/settings'
+
+const ICONS: Record<AppTheme, typeof Sun> = { system: Monitor, light: Sun, dark: Moon }
+
+/** Selector del tema de la interfaz (Sistema / Claro / Oscuro) en la barra de título. */
+export function ThemeMenu() {
+  const theme = useSettings((s) => s.appTheme)
+  const Icon = ICONS[theme]
+  const label = APP_THEMES.find((t) => t.id === theme)?.label
+
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger asChild>
+        <button className="icon-btn mr-1 size-8 self-center" aria-label={`Tema: ${label}`} title={`Tema: ${label}`}>
+          <Icon size={16} />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu min-w-[180px]" align="end" sideOffset={6} collisionPadding={8}>
+          <DropdownMenu.Label className="menu-label">Tema de la app</DropdownMenu.Label>
+          <DropdownMenu.RadioGroup
+            value={theme}
+            onValueChange={(value) => useSettings.getState().set('appTheme', value as AppTheme)}
+          >
+            {APP_THEMES.map(({ id, label }) => {
+              const ItemIcon = ICONS[id]
+              return (
+                <DropdownMenu.RadioItem key={id} value={id} className="menu-item">
+                  <ItemIcon size={15} className="text-muted" />
+                  <span className="flex-1">{label}</span>
+                  <DropdownMenu.ItemIndicator>
+                    <Check size={15} className="text-accent-text" />
+                  </DropdownMenu.ItemIndicator>
+                </DropdownMenu.RadioItem>
+              )
+            })}
+          </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className="menu-sep" />
+          <p className="px-2.5 py-1.5 text-[11px] leading-snug text-subtle">
+            «Sistema» sigue el modo de Windows. Los libros tienen su propio tema en el botón Aa.
+          </p>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  )
+}

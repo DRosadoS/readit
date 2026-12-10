@@ -1,0 +1,115 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ReadIt",
+  "version": "0.1.0",
+  "identifier": "com.readit.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ReadIt",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": true,
+        "dragDropEnabled": false,
+        "useHttpsScheme": true,
+        "windowEffects": {
+          "effects": [
+            "mica"
+          ]
+        }
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self' customprotocol: asset:",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline' blob:",
+        "img-src": "'self' asset: http://asset.localhost https://asset.localhost blob: data:",
+        "font-src": "'self' blob: data: asset: http://asset.localhost https://asset.localhost",
+        "media-src": "'self' blob: data: asset: http://asset.localhost https://asset.localhost",
+        "frame-src": "'self' blob:",
+        "connect-src": "'self' ipc: http://ipc.localhost https://ipc.localhost asset: http://asset.localhost https://asset.localhost blob: data:",
+        "object-src": "'none'",
+        "base-uri": "'self'"
+      },
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data: ipc: asset: http: https: ws:",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ],
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "publisher": "ReadIt",
+    "category": "Education",
+    "shortDescription": "Lector de libros EPUB",
+    "longDescription": "ReadIt es un lector de libros electrónicos (EPUB, MOBI, AZW3, FB2, CBZ) para Windows con biblioteca, subrayados, búsqueda, colecciones y estadísticas de lectura.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "epub"
+        ],
+        "name": "EPUB",
+        "description": "Libro electrónico EPUB",
+        "mimeType": "application/epub+zip",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "mobi",
+          "azw3",
+          "fb2",
+          "cbz"
+        ],
+        "name": "Ebook",
+        "description": "Libro electrónico",
+        "role": "Viewer"
+      }
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "wix": {
+        "language": "es-ES"
+      },
+      "nsis": {
+        "languages": [
+          "Spanish"
+        ],
+        "displayLanguageSelector": false,
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

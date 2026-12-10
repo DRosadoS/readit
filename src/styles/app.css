@@ -1,0 +1,283 @@
+@import 'tailwindcss';
+
+/* ---------- Tokens: paleta ReadIt (claro por defecto, oscuro con data-theme='dark') ----------
+   Primario #8B5CF6 · Hover #A78BFA · Secundario #C4B5FD
+   Oscuro: fondo #0B0B14, superficie #111827, borde #1F2937, texto #E5E7EB / #94A3B8
+   Claro: fondo #F9FAFB, superficie #FFFFFF
+   En claro el texto y los botones usan #7C3AED (inicio del degradado principal) para
+   llegar a 4.5:1 de contraste; #8B5CF6 se queda en 4.2:1 sobre blanco. */
+:root {
+  color-scheme: light;
+  --fg: #111827;
+  --fg-muted: #64748b;
+  --fg-subtle: #94a3b8;
+  /* la barra lateral se ve sobre Mica con un tinte de la marca */
+  --window: rgb(245 243 255 / 0.62);
+  --surface: rgb(255 255 255 / 0.9);
+  --surface-solid: #f9fafb;
+  --elevated: #ffffff;
+  --line: rgb(17 24 39 / 0.08);
+  --line-strong: rgb(17 24 39 / 0.15);
+  --hover: rgb(124 58 237 / 0.06);
+  --pressed: rgb(124 58 237 / 0.12);
+  --selected: rgb(124 58 237 / 0.1);
+  --accent: #7c3aed; /* rellenos: barras de progreso, indicadores */
+  --accent-text: #7c3aed; /* textos e iconos en color de acento */
+  --accent-strong: #7c3aed; /* fondo de botones con texto blanco */
+  --accent-hover: #6d28d9;
+  --accent-soft: rgb(139 92 246 / 0.14);
+  --gradient-primary: linear-gradient(135deg, #7c3aed, #a78bfa);
+  --gradient-button: linear-gradient(135deg, #7c3aed, #8b5cf6);
+  --danger: #dc2626;
+  /* Color de las marcas de los gráficos (validado contra la superficie en cada modo) */
+  --chart-mark: #7c3aed;
+  --shadow-cover: 0 1px 2px rgb(17 24 39 / 0.16), 0 6px 18px rgb(17 24 39 / 0.14);
+  --shadow-pop: 0 8px 28px rgb(17 24 39 / 0.14), 0 1px 3px rgb(17 24 39 / 0.08);
+}
+
+/* Oscuro: lo activa la app con data-theme (tema elegido o el de Windows con «Sistema») */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fg: #e5e7eb;
+  --fg-muted: #94a3b8;
+  --fg-subtle: #64748b;
+  --window: rgb(17 24 39 / 0.74);
+  --surface: rgb(11 11 20 / 0.94);
+  --surface-solid: #0b0b14;
+  --elevated: #111827;
+  --line: #1f2937;
+  --line-strong: #2d3a4d;
+  --hover: rgb(167 139 250 / 0.08);
+  --pressed: rgb(167 139 250 / 0.14);
+  --selected: rgb(139 92 246 / 0.2);
+  --accent: #8b5cf6;
+  --accent-text: #a78bfa;
+  --accent-strong: #7c3aed;
+  --accent-hover: #8b5cf6;
+  --accent-soft: rgb(139 92 246 / 0.2);
+  --danger: #f87171;
+  --chart-mark: #8b5cf6;
+  --shadow-cover: 0 1px 2px rgb(0 0 0 / 0.5), 0 6px 18px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-selected: var(--selected);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --shadow-cover: var(--shadow-cover);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* ---------- Base ---------- */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  /* transparente para que se vea el material Mica de Windows 11 */
+  background: transparent;
+}
+
+body {
+  background: var(--window);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+button {
+  cursor: default;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fg-subtle);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Componentes ---------- */
+@layer components {
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-2 rounded-md border border-line bg-elevated px-3 text-[13px] font-medium text-fg transition-colors hover:bg-hover active:bg-pressed disabled:opacity-50;
+  }
+  .btn-accent {
+    @apply inline-flex h-8 items-center justify-center gap-2 rounded-md bg-accent-strong px-3 text-[13px] font-semibold text-white transition-[filter,box-shadow] hover:brightness-110 disabled:opacity-50;
+    background-image: var(--gradient-button);
+    box-shadow: 0 1px 2px rgb(76 29 149 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  }
+  .btn-danger {
+    @apply inline-flex h-8 items-center justify-center gap-2 rounded-md bg-danger px-3 text-[13px] font-semibold text-white transition-opacity hover:opacity-90;
+  }
+  .icon-btn {
+    @apply inline-flex size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-hover hover:text-fg active:bg-pressed disabled:opacity-40;
+  }
+  .icon-btn[data-active='true'] {
+    @apply bg-selected text-fg;
+  }
+  .input {
+    @apply h-8 w-full rounded-md border border-line bg-elevated px-2.5 text-[13px] text-fg outline-none placeholder:text-subtle focus:border-accent;
+  }
+  .menu {
+    @apply z-50 min-w-[200px] rounded-lg border border-line bg-elevated p-1 text-[13px] shadow-pop;
+    animation: pop-in 120ms ease-out;
+  }
+  .menu-item {
+    @apply flex h-8 items-center gap-2.5 rounded-md px-2.5 text-fg outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-hover;
+  }
+  .menu-item.danger {
+    @apply text-danger;
+  }
+  .menu-sep {
+    @apply my-1 h-px bg-line;
+  }
+  .menu-label {
+    @apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase;
+  }
+  .dialog-overlay {
+    @apply fixed inset-0 z-50 bg-black/30;
+    animation: fade-in 120ms ease-out;
+  }
+  .dialog {
+    @apply fixed top-1/2 left-1/2 z-50 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface-solid p-6 shadow-pop outline-none;
+    animation: pop-in 140ms ease-out;
+  }
+  .segmented {
+    @apply flex rounded-lg bg-hover p-0.5;
+  }
+  .segmented > button {
+    @apply flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-[12px] text-muted transition-colors;
+  }
+  .segmented > button[data-active='true'] {
+    @apply bg-elevated text-fg shadow-sm;
+  }
+  .caption-btn {
+    @apply inline-flex h-full w-[46px] items-center justify-center text-[10px] text-fg transition-colors hover:bg-hover active:bg-pressed;
+    font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets';
+  }
+  .caption-btn.close:hover {
+    background: #c42b1c;
+    color: white;
+  }
+}
+
+/* ---------- Lector: colores del tema del libro (--r-bg / --r-fg los pone ReaderView) ---------- */
+/* En una capa para que las utilidades de Tailwind (p. ej. size-7) puedan sobrescribirlo */
+@layer components {
+.reader {
+  --r-muted: color-mix(in srgb, var(--r-fg) 58%, transparent);
+  --r-faint: color-mix(in srgb, var(--r-fg) 40%, transparent);
+  --r-line: color-mix(in srgb, var(--r-fg) 11%, transparent);
+  --r-hover: color-mix(in srgb, var(--r-fg) 8%, transparent);
+  --r-panel: color-mix(in srgb, var(--r-bg) 93%, var(--r-fg) 7%);
+  --r-bar: color-mix(in srgb, var(--r-bg) 88%, transparent);
+  background: var(--r-bg);
+  color: var(--r-fg);
+}
+.reader .r-btn {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  color: var(--r-muted);
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.reader .r-btn:hover,
+.reader .r-btn[data-active='true'] {
+  background: var(--r-hover);
+  color: var(--r-fg);
+}
+.reader .caption-btn {
+  color: var(--r-fg);
+}
+.reader .caption-btn:not(.close):hover {
+  background: var(--r-hover);
+}
+.reader .footnote-pop {
+  position: fixed;
+  z-index: 30;
+  visibility: hidden;
+  overflow: hidden;
+  border-radius: 12px;
+  /* mismo fondo que la página: el borde marcado y la sombra la separan también en temas oscuros */
+  border: 1px solid color-mix(in srgb, var(--r-fg) 24%, transparent);
+  background: var(--r-bg);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.28), 0 2px 8px rgb(0 0 0 / 0.16);
+  animation: pop-in 140ms ease-out;
+}
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
