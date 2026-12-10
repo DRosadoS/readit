@@ -1,3 +1,4 @@
+mod discord;
 mod files;
 mod net;
 
@@ -56,6 +57,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(discord::DiscordState::start())
         .manage(PendingOpen(Mutex::new(book_args(std::env::args()))))
         .invoke_handler(tauri::generate_handler![
             take_pending_open,
@@ -67,6 +69,7 @@ pub fn run() {
             net::catalog_fetch,
             net::catalog_image,
             net::download_book,
+            discord::discord_set_presence,
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar ReadIt");

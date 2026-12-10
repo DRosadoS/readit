@@ -1,9 +1,11 @@
 import { FilePlus2 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { ThemeMenu } from '../app/ThemeMenu'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { WindowControls } from '../app/WindowControls'
+import { useDiscordActivity } from '../lib/discord'
+import { useLibrary } from '../stores/library'
 import { BookInfoDialog } from './BookInfoDialog'
 import { importFiles } from './importBooks'
 import { Sidebar } from './Sidebar'
@@ -12,6 +14,13 @@ import { Sidebar } from './Sidebar'
 export function LibraryLayout() {
   const [fileDrag, setFileDrag] = useState(false)
   const depth = useRef(0)
+  const { pathname } = useLocation()
+  const bookCount = useLibrary((s) => s.books.length)
+  useDiscordActivity({
+    kind: 'library',
+    section: pathname === '/catalog' ? 'catalog' : pathname === '/stats' ? 'stats' : 'library',
+    books: bookCount,
+  })
 
   const isFileDrag = (e: React.DragEvent) => e.dataTransfer.types.includes('Files')
 

@@ -23,6 +23,7 @@ import { SelectionMenu } from './SelectionMenu'
 import { resolveTheme } from './themes'
 import { TocPanel } from './TocPanel'
 import { useReadingSession } from './useReadingSession'
+import { useDiscordActivity } from '../lib/discord'
 
 const EDGE_PX = 64 // mover el ratón cerca del borde superior/inferior muestra las barras
 const PANEL_DOCK_WIDTH = 372 // ancho del panel lateral (360) + separación
@@ -59,6 +60,18 @@ function Reader({ bookId }: { bookId: string }) {
   const [atEnd, setAtEnd] = useState(false)
   const [chrome, setChrome] = useState(true)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
+  const [openedAt] = useState(() => Date.now())
+
+  // Discord: título, autor y porcentaje (en puntos enteros, para no cambiarlo en cada página)
+  const shownFraction = atEnd ? 1 : Math.floor((location?.fraction ?? book.progress ?? 0) * 100) / 100
+  useDiscordActivity({
+    kind: 'reading',
+    title: book.title,
+    author: book.author,
+    fraction: shownFraction,
+    chapter: location?.tocItem?.label ?? null,
+    since: openedAt,
+  })
   const lastColor = useSettings((s) => s.highlightColor)
   const setLastColor = (c: HighlightColor) => useSettings.getState().set('highlightColor', c)
 

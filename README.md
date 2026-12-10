@@ -10,6 +10,7 @@ Construido con **Tauri 2 + React + TypeScript** y **[foliate-js](https://github.
 - Búsqueda en el libro con resultados por capítulo; notas al pie en ventana emergente.
 - Colecciones (arrastra libros a la barra lateral), estantes Leyendo / Quiero leer / Terminados.
 - Catálogo para buscar y descargar libros gratuitos y legales: Project Gutenberg, Wikisource y cualquier catálogo OPDS que añadas (Calibre, Kavita, bibliotecas…). La red se hace en Rust (`src-tauri/src/net.rs`), sin abrir la CSP del WebView.
+- Discord Rich Presence: muestra en tu perfil el libro que lees y tu progreso (o solo «Leyendo un libro»). Se puede desactivar en el menú de la barra de título. El Application ID está en `src-tauri/src/discord.rs`.
 - Estadísticas: meta diaria, rachas, minutos por día y tiempo por libro.
 - «Abrir con ReadIt» para archivos .epub (asociación de archivos del instalador).
 

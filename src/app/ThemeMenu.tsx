@@ -30,6 +30,40 @@ function UpdateStatusText() {
   )
 }
 
+function DiscordItems() {
+  const enabled = useSettings((s) => s.discordPresence)
+  const showBook = useSettings((s) => s.discordShowBook)
+  const { set } = useSettings.getState()
+  return (
+    <>
+      <DropdownMenu.Label className="menu-label">Discord</DropdownMenu.Label>
+      <DropdownMenu.CheckboxItem
+        className="menu-item"
+        checked={enabled}
+        onCheckedChange={(v) => set('discordPresence', v)}
+        onSelect={(e) => e.preventDefault()}
+      >
+        <span className="flex-1">Mostrar actividad</span>
+        <DropdownMenu.ItemIndicator>
+          <Check size={15} className="text-accent-text" />
+        </DropdownMenu.ItemIndicator>
+      </DropdownMenu.CheckboxItem>
+      <DropdownMenu.CheckboxItem
+        className="menu-item"
+        checked={showBook}
+        disabled={!enabled}
+        onCheckedChange={(v) => set('discordShowBook', v)}
+        onSelect={(e) => e.preventDefault()}
+      >
+        <span className="flex-1">Mostrar el libro que leo</span>
+        <DropdownMenu.ItemIndicator>
+          <Check size={15} className="text-accent-text" />
+        </DropdownMenu.ItemIndicator>
+      </DropdownMenu.CheckboxItem>
+    </>
+  )
+}
+
 /** Selector del tema de la interfaz (Sistema / Claro / Oscuro) en la barra de título. */
 export function ThemeMenu() {
   const theme = useSettings((s) => s.appTheme)
@@ -63,6 +97,8 @@ export function ThemeMenu() {
               )
             })}
           </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className="menu-sep" />
+          <DiscordItems />
           <DropdownMenu.Separator className="menu-sep" />
           <DropdownMenu.Item
             className="menu-item"

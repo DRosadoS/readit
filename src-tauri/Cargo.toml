@@ -30,6 +30,7 @@ tauri-plugin-process = "2"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "stream"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 futures-util = { version = "0.3", default-features = false }
+discord-rich-presence = "1.1.0"
 
 [profile.release]
 codegen-units = 1

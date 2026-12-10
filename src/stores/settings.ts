@@ -53,6 +53,10 @@ export interface AppSettings {
   /** Libros descargados del catálogo: clave del catálogo → id del libro en la biblioteca. */
   catalogLinks: Record<string, string>
   opdsCatalogs: OpdsCatalog[]
+  /** Mostrar en Discord que se está usando ReadIt. */
+  discordPresence: boolean
+  /** Mostrar en Discord el título del libro y el progreso (si no, solo «Leyendo un libro»). */
+  discordShowBook: boolean
 }
 
 const DEFAULTS: AppSettings = {
@@ -65,6 +69,8 @@ const DEFAULTS: AppSettings = {
   catalogLanguage: 'es',
   catalogLinks: {},
   opdsCatalogs: [],
+  discordPresence: true,
+  discordShowBook: true,
 }
 
 interface SettingsState extends AppSettings {
@@ -89,6 +95,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
       catalogLanguage: (stored.catalogLanguage as string | undefined) ?? DEFAULTS.catalogLanguage,
       catalogLinks: (stored.catalogLinks as Record<string, string> | undefined) ?? DEFAULTS.catalogLinks,
       opdsCatalogs: (stored.opdsCatalogs as OpdsCatalog[] | undefined) ?? DEFAULTS.opdsCatalogs,
+      discordPresence: (stored.discordPresence as boolean | undefined) ?? DEFAULTS.discordPresence,
+      discordShowBook: (stored.discordShowBook as boolean | undefined) ?? DEFAULTS.discordShowBook,
       loaded: true,
     })
   },
