@@ -1,9 +1,34 @@
-import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { getVersion } from '@tauri-apps/api/app'
+import { Check, Monitor, Moon, RefreshCw, Sun } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { APP_THEMES, type AppTheme } from '../lib/appTheme'
+import { useEffect, useState } from 'react'
 import { useSettings } from '../stores/settings'
+import { useUpdate } from '../stores/update'
 
 const ICONS: Record<AppTheme, typeof Sun> = { system: Monitor, light: Sun, dark: Moon }
+
+function UpdateStatusText() {
+  const status = useUpdate((s) => s.status)
+  const [version, setVersion] = useState('')
+  useEffect(() => {
+    void getVersion().then(setVersion)
+  }, [])
+  const text =
+    status.kind === 'checking'
+      ? 'Buscando…'
+      : status.kind === 'uptodate'
+        ? 'Tienes la última versión'
+        : status.kind === 'error' && !status.update
+          ? 'Sin conexión con el servidor'
+          : null
+  return (
+    <p className="px-2.5 pb-1.5 text-[11px] text-subtle">
+      ReadIt {version}
+      {text && ` · ${text}`}
+    </p>
+  )
+}
 
 /** Selector del tema de la interfaz (Sistema / Claro / Oscuro) en la barra de título. */
 export function ThemeMenu() {
@@ -38,6 +63,18 @@ export function ThemeMenu() {
               )
             })}
           </DropdownMenu.RadioGroup>
+          <DropdownMenu.Separator className="menu-sep" />
+          <DropdownMenu.Item
+            className="menu-item"
+            onSelect={(e) => {
+              e.preventDefault()
+              void useUpdate.getState().check(true)
+            }}
+          >
+            <RefreshCw size={15} className="text-muted" />
+            Buscar actualizaciones
+          </DropdownMenu.Item>
+          <UpdateStatusText />
           <DropdownMenu.Separator className="menu-sep" />
           <p className="px-2.5 py-1.5 text-[11px] leading-snug text-subtle">
             «Sistema» sigue el modo de Windows. Los libros tienen su propio tema en el botón Aa.

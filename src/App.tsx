@@ -12,6 +12,7 @@ import { StatsView } from './stats/StatsView'
 import { useLibrary } from './stores/library'
 import { useSettings } from './stores/settings'
 import { applyAppTheme } from './lib/appTheme'
+import { startUpdateChecks } from './stores/update'
 
 const router = createHashRouter([
   {
@@ -39,6 +40,11 @@ export function App() {
   useEffect(() => {
     if (ready) applyAppTheme(appTheme)
   }, [ready, appTheme])
+
+  // Busca versiones nuevas al arrancar y cada pocas horas (solo en la app instalada)
+  useEffect(() => {
+    if (ready) startUpdateChecks()
+  }, [ready])
 
   useEffect(() => {
     Promise.all([useSettings.getState().load(), useLibrary.getState().load()])

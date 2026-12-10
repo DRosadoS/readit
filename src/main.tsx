@@ -11,9 +11,11 @@ applyCachedAppTheme()
 
 // Solo en desarrollo: utilidades para probar la app desde DevTools (se eliminan en la build)
 if (import.meta.env.DEV) {
-  void Promise.all([import('./library/importBooks'), import('./stores/library'), import('./stores/settings')]).then(
-    ([importer, library, settings]) => {
-      Object.assign(window, { __readit: { importPaths: importer.importPaths, library: library.useLibrary, settings: settings.useSettings } })
+  void Promise.all([import('./library/importBooks'), import('./stores/library'), import('./stores/settings'), import('./stores/update')]).then(
+    ([importer, library, settings, update]) => {
+      Object.assign(window, {
+        __readit: { importPaths: importer.importPaths, library: library.useLibrary, settings: settings.useSettings, update: update.useUpdate },
+      })
     },
   )
 }

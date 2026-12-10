@@ -35,6 +35,26 @@ cd src-tauri && cargo test    # tests de Rust
 npm run tauri build           # instalador MSI y NSIS en src-tauri/target/release/bundle/
 ```
 
+## Publicar una actualización
+
+Las apps instaladas buscan versiones nuevas al abrirse (y cada 6 horas) en
+[DRosadoS/readit-releases](https://github.com/DRosadoS/readit-releases), un repositorio público
+que solo contiene los instaladores. Si hay una nueva, muestran un aviso para actualizar con un clic.
+
+```powershell
+npm run release -- 0.3.0 "Qué hay de nuevo en esta versión"
+```
+
+El script sube la versión, compila, firma, crea la release con `latest.json` y hace commit y
+etiqueta en este repositorio. Necesita que no haya cambios sin guardar en git.
+
+**Clave de firma:** `%USERPROFILE%\.tauri\readit.key`. Las apps instaladas solo aceptan
+actualizaciones firmadas con ella: **guarda una copia de seguridad** (si se pierde, no se pueden
+publicar más actualizaciones para quien ya tiene la app). Nunca la subas a git.
+
+Enlace fijo para compartir el instalador:
+https://github.com/DRosadoS/readit-releases/releases/latest/download/ReadIt-Instalador.exe
+
 ## Atajos del lector
 
 | Tecla | Acción |

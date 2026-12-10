@@ -2,6 +2,7 @@ import { FilePlus2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Outlet } from 'react-router'
 import { ThemeMenu } from '../app/ThemeMenu'
+import { UpdateBanner } from '../app/UpdateBanner'
 import { WindowControls } from '../app/WindowControls'
 import { BookInfoDialog } from './BookInfoDialog'
 import { importFiles } from './importBooks'
@@ -66,6 +67,7 @@ export function LibraryLayout() {
         </main>
       </div>
       <BookInfoDialog />
+      <UpdateBanner />
     </div>
   )
 }
