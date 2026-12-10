@@ -1,7 +1,7 @@
 import { Download, LoaderCircle, RefreshCw, Sparkles, X } from 'lucide-react'
 import { useUpdate } from '../stores/update'
 
-/** Tarjeta de «Nueva versión disponible» en la esquina inferior izquierda de la biblioteca. */
+/** Tarjeta de «Nueva versión disponible» en la esquina inferior derecha de la biblioteca. */
 export function UpdateBanner() {
   const status = useUpdate((s) => s.status)
   const dismissed = useUpdate((s) => s.dismissed)
@@ -17,7 +17,7 @@ export function UpdateBanner() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-4 z-50 w-[320px] overflow-hidden rounded-xl border border-line bg-elevated shadow-pop"
+      className="fixed right-4 bottom-4 z-50 w-[320px] overflow-hidden rounded-xl border border-line bg-elevated shadow-pop"
       style={{ animation: 'pop-in 160ms ease-out' }}
     >
       <div className="h-1" style={{ backgroundImage: 'var(--gradient-primary)' }} />
