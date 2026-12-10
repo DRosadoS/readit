@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, BookOpen, CircleCheck, Folder, Library, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { BarChart3, BookMarked, BookOpen, CircleCheck, Compass, Folder, Library, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ContextMenu } from 'radix-ui'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -6,6 +6,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { confirmDialog, promptDialog } from '../app/dialogs'
 import { dailySeconds } from '../db/sessions'
 import type { Collection } from '../db/types'
+import { useCatalog } from '../catalog/store'
 import { useLibrary } from '../stores/library'
 import { useSettings } from '../stores/settings'
 import { toast } from '../stores/toasts'
@@ -168,6 +169,7 @@ export function Sidebar() {
   const shelf: Shelf = parseShelf(params.get('shelf'))
   const isActive = (s: Shelf) => onLibrary && shelf === s
   const countStatus = (status: string) => books.filter((b) => b.status === status).length
+  const downloading = useCatalog((s) => Object.values(s.downloads).filter((d) => d.status !== 'error').length)
 
   return (
     <aside className="flex w-[260px] shrink-0 flex-col pb-3">
@@ -199,6 +201,11 @@ export function Sidebar() {
         <NavItem to="/?shelf=reading" icon={BookOpen} label="Leyendo ahora" count={countStatus('reading')} active={isActive('reading')} />
         <NavItem to="/?shelf=want" icon={BookMarked} label="Quiero leer" count={countStatus('want')} active={isActive('want')} />
         <NavItem to="/?shelf=finished" icon={CircleCheck} label="Terminados" count={countStatus('finished')} active={isActive('finished')} />
+
+        <div className="menu-label mt-4 px-3">Descubrir</div>
+        <NavItem to="/catalog" icon={Compass} label="Catálogo" active={location.pathname === '/catalog'}>
+          {downloading > 0 && <span className="size-1.5 animate-pulse rounded-full bg-accent" title="Descargando" />}
+        </NavItem>
 
         <div className="mt-4 flex items-center justify-between pr-1">
           <span className="menu-label px-3">Colecciones</span>

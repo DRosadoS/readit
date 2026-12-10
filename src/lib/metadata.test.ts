@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { formatContributors, formatLangMap, normalizeMetadata, stripHtml, titleFromFileName } from './metadata'
 
+describe('autores de Wikisource', () => {
+  it('quita el prefijo «Autor:»', () => {
+    expect(formatContributors({ name: 'Autor:Gustavo Adolfo Bécquer' })).toBe('Gustavo Adolfo Bécquer')
+    expect(formatContributors(['Author:Jane Austen', 'Autor: Lope de Vega'])).toBe('Jane Austen y Lope de Vega')
+  })
+})
+
 describe('formatLangMap', () => {
   it('acepta strings y mapas de idioma (prefiere español)', () => {
     expect(formatLangMap('Hola')).toBe('Hola')

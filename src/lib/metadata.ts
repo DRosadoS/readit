@@ -17,7 +17,8 @@ export function formatContributors(c?: Contributor | Contributor[] | null): stri
   if (!c) return ''
   const list = (Array.isArray(c) ? c : [c])
     .map(formatOne)
-    .map((s) => s.trim())
+    // Los EPUB de Wikisource ponen el espacio de nombres del wiki: «Autor:Gustavo Adolfo Bécquer»
+    .map((s) => s.replace(/^(?:Autor|Author|Auteur|Autore|Autor\(a\)|Autor-in):\s*/i, '').trim())
     .filter(Boolean)
   return list.length ? listFormat.format(list) : ''
 }

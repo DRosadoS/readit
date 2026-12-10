@@ -34,6 +34,13 @@ export const FONT_SIZE_MAX = 36
 export type LibrarySort = 'recent' | 'title' | 'author' | 'added'
 export type LibraryView = 'grid' | 'list'
 
+/** Catálogo OPDS añadido por el usuario (Calibre, una biblioteca…). */
+export interface OpdsCatalog {
+  id: string
+  name: string
+  url: string
+}
+
 export interface AppSettings {
   reader: ReaderSettings
   dailyGoalMinutes: number
@@ -41,6 +48,11 @@ export interface AppSettings {
   libraryView: LibraryView
   highlightColor: HighlightColor
   appTheme: AppTheme
+  /** Idioma del filtro del catálogo ('' = todos). */
+  catalogLanguage: string
+  /** Libros descargados del catálogo: clave del catálogo → id del libro en la biblioteca. */
+  catalogLinks: Record<string, string>
+  opdsCatalogs: OpdsCatalog[]
 }
 
 const DEFAULTS: AppSettings = {
@@ -50,6 +62,9 @@ const DEFAULTS: AppSettings = {
   libraryView: 'grid',
   highlightColor: 'yellow',
   appTheme: 'system',
+  catalogLanguage: 'es',
+  catalogLinks: {},
+  opdsCatalogs: [],
 }
 
 interface SettingsState extends AppSettings {
@@ -71,6 +86,9 @@ export const useSettings = create<SettingsState>((set, get) => ({
       libraryView: (stored.libraryView as LibraryView | undefined) ?? DEFAULTS.libraryView,
       highlightColor: (stored.highlightColor as HighlightColor | undefined) ?? DEFAULTS.highlightColor,
       appTheme: (stored.appTheme as AppTheme | undefined) ?? DEFAULTS.appTheme,
+      catalogLanguage: (stored.catalogLanguage as string | undefined) ?? DEFAULTS.catalogLanguage,
+      catalogLinks: (stored.catalogLinks as Record<string, string> | undefined) ?? DEFAULTS.catalogLinks,
+      opdsCatalogs: (stored.opdsCatalogs as OpdsCatalog[] | undefined) ?? DEFAULTS.opdsCatalogs,
       loaded: true,
     })
   },

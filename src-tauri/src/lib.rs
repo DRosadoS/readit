@@ -1,4 +1,5 @@
 mod files;
+mod net;
 
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
@@ -63,6 +64,9 @@ pub fn run() {
             files::save_cover,
             files::delete_book_files,
             files::export_text,
+            net::catalog_fetch,
+            net::catalog_image,
+            net::download_book,
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar ReadIt");

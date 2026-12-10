@@ -43,6 +43,24 @@ fn data_subdir(app: &AppHandle, sub: &str) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
+pub(crate) fn library_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    data_subdir(app, "library")
+}
+
+/// Mueve a la biblioteca un libro ya descargado en `tmp` (ver net::download_book).
+pub(crate) fn store_downloaded(
+    app: &AppHandle,
+    tmp: &Path,
+    hash: String,
+    format: &str,
+    file_name: String,
+) -> Result<ImportedFile, String> {
+    let result = store(app, hash, format, file_name, |dest| fs::rename(tmp, dest));
+    // Si ya estaba (mismo hash) o falló, el temporal sobra
+    let _ = fs::remove_file(tmp);
+    result
+}
+
 fn hash_file(path: &Path) -> std::io::Result<String> {
     let mut reader = BufReader::with_capacity(1 << 20, fs::File::open(path)?);
     let mut hasher = Sha256::new();

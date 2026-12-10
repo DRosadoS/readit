@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
+import { Channel, invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import { uid } from '../db/client'
 import { findBookByHash, insertBook } from '../db/books'
@@ -53,6 +53,28 @@ export function importPaths(paths: string[]): Promise<ImportSummary> {
       run: () => invoke<ImportedFile>('import_book', { path }),
     })),
   )
+}
+
+/**
+ * Descarga un libro del catálogo y lo importa. `onProgress` recibe la fracción descargada
+ * (o `null` si el servidor no dice el tamaño).
+ */
+export function importFromUrl(
+  url: string,
+  fileName: string,
+  title: string,
+  onProgress: (fraction: number | null) => void,
+): Promise<ImportSummary> {
+  return runImport([
+    {
+      name: title,
+      run: () => {
+        const channel = new Channel<{ received: number; total: number | null }>()
+        channel.onmessage = ({ received, total }) => onProgress(total ? Math.min(1, received / total) : null)
+        return invoke<ImportedFile>('download_book', { url, fileName, onProgress: channel })
+      },
+    },
+  ])
 }
 
 /** Archivos soltados desde el Explorador (drag & drop HTML5). */

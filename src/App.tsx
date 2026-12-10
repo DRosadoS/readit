@@ -9,6 +9,7 @@ import { LibraryView } from './library/LibraryView'
 import { errorMessage } from './lib/format'
 import { ReaderView } from './reader/ReaderView'
 import { StatsView } from './stats/StatsView'
+import { CatalogView } from './catalog/CatalogView'
 import { useLibrary } from './stores/library'
 import { useSettings } from './stores/settings'
 import { applyAppTheme } from './lib/appTheme'
@@ -24,6 +25,7 @@ const router = createHashRouter([
         children: [
           { index: true, element: <LibraryView /> },
           { path: 'stats', element: <StatsView /> },
+          { path: 'catalog', element: <CatalogView /> },
         ],
       },
       { path: '/read/:bookId', element: <ReaderView /> },
