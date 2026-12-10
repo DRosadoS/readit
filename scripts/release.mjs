@@ -113,7 +113,7 @@ step('Guardando la versión en git…')
 git('add', 'src-tauri/tauri.conf.json', 'package.json', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock')
 git('commit', '-m', `Versión ${version}`)
 git('tag', `v${version}`)
-execFileSync('git', ['push', '--follow-tags'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, GCM_INTERACTIVE: 'never' } })
+execFileSync('git', ['push', 'origin', 'HEAD', `v${version}`], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, GCM_INTERACTIVE: 'never' } })
 
 console.log(`\n✔ ReadIt ${version} publicado: ${release.html_url}`)
 console.log('  Las apps instaladas lo verán al abrirse (o en «Buscar actualizaciones»).')
