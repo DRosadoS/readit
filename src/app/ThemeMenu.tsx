@@ -19,7 +19,7 @@ export function ThemeMenu() {
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu min-w-[180px]" align="end" sideOffset={6} collisionPadding={8}>
+        <DropdownMenu.Content className="menu w-[232px]" align="end" sideOffset={6} collisionPadding={8}>
           <DropdownMenu.Label className="menu-label">Tema de la app</DropdownMenu.Label>
           <DropdownMenu.RadioGroup
             value={theme}
