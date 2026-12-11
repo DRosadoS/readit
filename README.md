@@ -1,99 +1,202 @@
+<div align="center">
+
+<img src="src-tauri/icons/128x128@2x.png" width="128" alt="ReadIt logo">
+
 # ReadIt
 
-Lector de libros electrónicos para Windows, inspirado en Apple Books y Foliate.
-Construido con **Tauri 2 + React + TypeScript** y **[foliate-js](https://github.com/johnfactotum/foliate-js)** como motor de lectura.
+**A beautiful, free and open-source e-book reader for Windows.**
 
-- Biblioteca con portadas, «Seguir leyendo», orden y búsqueda. Los libros se copian a la carpeta de la app (`%APPDATA%\com.readit.desktop\library`) y se detectan duplicados por hash.
-- Formatos: EPUB, MOBI, AZW3, FB2/FBZ y CBZ.
-- Lector paginado (1 o 2 columnas) o con desplazamiento; temas Claro, Sepia, Gris, Oscuro, Negro o Auto; fuente, tamaño, interlineado, márgenes, justificado y guiones.
-- Subrayados en 5 colores (o línea), notas, marcadores y exportación a Markdown.
-- Búsqueda en el libro con resultados por capítulo; notas al pie en ventana emergente.
-- Colecciones (arrastra libros a la barra lateral), estantes Leyendo / Quiero leer / Terminados.
-- Catálogo para buscar y descargar libros gratuitos y legales: Project Gutenberg, Wikisource y cualquier catálogo OPDS que añadas (Calibre, Kavita, bibliotecas…). La red se hace en Rust (`src-tauri/src/net.rs`), sin abrir la CSP del WebView.
-- Discord Rich Presence: muestra en tu perfil el libro que lees y tu progreso (o solo «Leyendo un libro»). Se puede desactivar en Ajustes. El Application ID está en `src-tauri/src/discord.rs`.
-- Estadísticas: meta diaria, rachas, minutos por día y tiempo por libro.
-- Interfaz en inglés (por defecto), español, alemán, francés, italiano y portugués. El idioma se cambia en **Ajustes**, junto con el tema, la meta diaria, Discord y las actualizaciones.
-- «Abrir con ReadIt» para archivos .epub (asociación de archivos del instalador).
+Your library, your highlights, your reading habits — all on your own computer.
 
-## Requisitos
+[![Latest release](https://img.shields.io/github/v/release/DRosadoS/readit-releases?style=flat-square&color=7c3aed&label=release)](https://github.com/DRosadoS/readit-releases/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/DRosadoS/readit-releases/total?style=flat-square&color=a78bfa)](https://github.com/DRosadoS/readit-releases/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/DRosadoS/readit/build.yml?style=flat-square&label=build)](https://github.com/DRosadoS/readit/actions/workflows/build.yml)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-7c3aed?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat-square)](https://github.com/DRosadoS/readit-releases/releases/latest)
 
-- Node.js 20+ y npm
-- Rust (toolchain `stable-msvc`) y Visual Studio Build Tools con «Desarrollo de escritorio con C++»
-- WebView2 (incluido en Windows 11)
+<br>
 
-## Desarrollo
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-7c3aed?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xMiAxNmwtNS01aDNWNGg0djdoM2wtNSA1em0tOCA0di0yaDE2djJINHoiLz48L3N2Zz4=&logoColor=white)](https://github.com/DRosadoS/readit-releases/releases/latest/download/ReadIt-Instalador.exe)
 
-```sh
-git submodule update --init   # descarga foliate-js en src/vendor/foliate-js
-npm install
-npm run tauri dev             # abre la app con recarga en caliente
+<br>
+
+<sub>Built with</sub>
+
+![Tauri](https://img.shields.io/badge/Tauri_2-24C8D8?style=for-the-badge&logo=tauri&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-B7410E?style=for-the-badge&logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+
+[Features](#-features) · [Download](#-download) · [Development](#%EF%B8%8F-development) · [Translations](#-translations) · [Code signing](#code-signing-policy) · [Privacy](#privacy-policy)
+
+</div>
+
+---
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📚 Library
+Covers, **Continue reading**, sorting and search. Books are copied into the app's folder and duplicates are
+detected by hash. Organise them into **collections** (drag books onto the sidebar) and shelves:
+*Reading*, *Want to read*, *Finished*.
+
+</td>
+<td width="50%" valign="top">
+
+### 📖 Reader
+Paginated (one or two columns) or scrolled. Themes **Light, Sepia, Gray, Dark, Black** or Auto, plus font,
+size, line spacing, margins, justification and hyphenation. Footnotes open in a pop-up.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🖍️ Highlights & notes
+Highlights in 5 colours (or underline), notes and bookmarks — all exportable to **Markdown**.
+Full-text search inside the book, with results grouped by chapter.
+
+</td>
+<td valign="top">
+
+### 🌍 Free book catalog
+Search and download free, legal books from **Project Gutenberg**, **Wikisource** and any **OPDS** catalog you add
+(Calibre, Kavita, public libraries…).
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📊 Reading statistics
+A daily goal, streaks, minutes read per day and time spent on each book.
+
+</td>
+<td valign="top">
+
+### 🎮 Discord Rich Presence
+Show the book you are reading and your progress on your Discord profile — or just «Reading a book».
+Can be turned off in **Settings**.
+
+</td>
+</tr>
+</table>
+
+**Formats:** &nbsp;
+![EPUB](https://img.shields.io/badge/EPUB-7c3aed?style=flat-square)
+![MOBI](https://img.shields.io/badge/MOBI-7c3aed?style=flat-square)
+![AZW3](https://img.shields.io/badge/AZW3-7c3aed?style=flat-square)
+![FB2](https://img.shields.io/badge/FB2%20%2F%20FBZ-7c3aed?style=flat-square)
+![CBZ](https://img.shields.io/badge/CBZ-7c3aed?style=flat-square)
+
+**Interface languages:** 🇬🇧 English (default) · 🇪🇸 Español · 🇩🇪 Deutsch · 🇫🇷 Français · 🇮🇹 Italiano · 🇵🇹 Português
+
+Plus: «Open with ReadIt» for `.epub` files, automatic updates, and light / dark interface themes.
+
+## ⬇️ Download
+
+Get the installer from **[ReadIt releases](https://github.com/DRosadoS/readit-releases/releases/latest)** or use the
+direct link:
+
 ```
-
-Otras órdenes:
-
-```sh
-npm test                      # tests unitarios (Vitest)
-npm run typecheck             # comprobación de tipos
-cd src-tauri && cargo test    # tests de Rust
-npm run tauri build           # instalador MSI y NSIS en src-tauri/target/release/bundle/
-```
-
-## Idiomas
-
-Los textos de la interfaz están en `src/i18n/`: `en.ts` es la referencia (inglés, idioma por defecto) y cada
-idioma tiene su archivo con las mismas claves (TypeScript avisa si falta alguna). Para añadir un idioma:
-
-1. Copia `src/i18n/en.ts` como `src/i18n/xx.ts` (código ISO del idioma) y traduce los textos.
-2. Regístralo en `LOCALES` y `MESSAGES` de `src/i18n/index.ts`.
-
-Los errores de Rust se devuelven como códigos (`ERR:codigo` o `ERR:codigo:detalle`) y se traducen en la interfaz
-con `errors` de cada idioma.
-
-## Publicar una actualización
-
-Las apps instaladas buscan versiones nuevas al abrirse (y cada 6 horas) en
-[DRosadoS/readit-releases](https://github.com/DRosadoS/readit-releases), un repositorio público
-que solo contiene los instaladores. Si hay una nueva, muestran un aviso para actualizar con un clic.
-
-```powershell
-npm run release -- 0.3.0 "Qué hay de nuevo en esta versión"
-```
-
-El script sube la versión, compila, firma, crea la release con `latest.json` y hace commit y
-etiqueta en este repositorio. Necesita que no haya cambios sin guardar en git.
-
-**Clave de firma:** `%USERPROFILE%\.tauri\readit.key`. Las apps instaladas solo aceptan
-actualizaciones firmadas con ella: **guarda una copia de seguridad** (si se pierde, no se pueden
-publicar más actualizaciones para quien ya tiene la app). Nunca la subas a git.
-
-Enlace fijo para compartir el instalador:
 https://github.com/DRosadoS/readit-releases/releases/latest/download/ReadIt-Instalador.exe
+```
 
-## Atajos del lector
+Installed copies look for new versions on startup (and every 6 hours) and update with one click.
 
-| Tecla | Acción |
-|---|---|
-| ← → / Re Pág Av Pág / Espacio / rueda | Pasar página |
-| Ctrl+F | Buscar en el libro |
-| Ctrl+D | Añadir o quitar marcador |
-| Ctrl+ + / Ctrl+ − | Tamaño de letra |
-| F11 | Pantalla completa |
-| Esc | Cerrar panel, nota o selección |
+## 🛠️ Development
 
-## Estructura
+### Requirements
+
+| Tool | Version |
+| --- | --- |
+| [Node.js](https://nodejs.org) + npm | 20 or newer |
+| [Rust](https://rustup.rs) | `stable-msvc` toolchain |
+| Visual Studio Build Tools | «Desktop development with C++» workload |
+| WebView2 | included in Windows 11 |
+
+### Getting started
+
+```sh
+git clone https://github.com/DRosadoS/readit.git
+cd readit
+git submodule update --init   # downloads foliate-js into src/vendor/foliate-js
+npm install
+npm run tauri dev             # opens the app with hot reload
+```
+
+### Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests (Vitest) |
+| `npm run typecheck` | Type checking |
+| `cd src-tauri && cargo test` | Rust tests |
+| `npm run tauri build` | MSI and NSIS installers in `src-tauri/target/release/bundle/` |
+
+### Project structure
 
 ```
 src/
-  app/        barra de título, diálogos, avisos, raíz
-  db/         acceso a SQLite (tauri-plugin-sql)
-  library/    biblioteca, importación, colecciones
-  reader/     lector: controlador de foliate-js, paneles, estilos
-  stats/      estadísticas y gráficos
-  vendor/     foliate-js (submódulo git)
-src-tauri/    backend Rust: importación de archivos, migraciones, ventana
+  app/        title bar, dialogs, toasts, root layout
+  catalog/    free book catalog (Gutenberg, Wikisource, OPDS)
+  db/         SQLite access (tauri-plugin-sql)
+  i18n/       interface translations
+  library/    library, import, collections
+  reader/     reader: foliate-js controller, panels, styles
+  settings/   settings screen
+  stats/      statistics and charts
+  vendor/     foliate-js (git submodule)
+src-tauri/    Rust backend: file import, networking, migrations, Discord, window
 ```
 
-Los scripts que traigan los EPUB se bloquean con la Content Security Policy de la app, como recomienda foliate-js.
+Scripts embedded in EPUB files are blocked by the app's Content Security Policy, as foliate-js recommends.
+Network requests for the catalog are made in Rust (`src-tauri/src/net.rs`), so the WebView's CSP stays closed.
+
+## 🌐 Translations
+
+Interface strings live in `src/i18n/`. `en.ts` is the reference (English, the default language) and every other
+language has a file with the same keys — TypeScript reports any missing one. To add a language:
+
+1. Copy `src/i18n/en.ts` to `src/i18n/xx.ts` (the language's ISO code) and translate the strings.
+2. Register it in `LOCALES` and `MESSAGES` in `src/i18n/index.ts`.
+
+Rust errors are returned as codes (`ERR:code` or `ERR:code:detail`) and translated in the interface through each
+language's `errors`.
+
+## 🚀 Publishing an update
+
+Installed apps check [DRosadoS/readit-releases](https://github.com/DRosadoS/readit-releases) — a public repository
+that only holds the installers — for new versions.
+
+```powershell
+npm run release -- 0.6.0 "What's new in this version"
+```
+
+The script bumps the version, builds, signs, creates the release with `latest.json`, and commits and tags this
+repository. The working tree must be clean.
+
+> [!IMPORTANT]
+> **Update signing key:** `%USERPROFILE%\.tauri\readit.key`. Installed apps only accept updates signed with it —
+> **keep a backup** (if it is lost, no more updates can be published for existing users). Never commit it.
+
+## ⌨️ Reader shortcuts
+
+| Key | Action |
+| --- | --- |
+| <kbd>←</kbd> <kbd>→</kbd> · <kbd>PgUp</kbd> <kbd>PgDn</kbd> · <kbd>Space</kbd> · mouse wheel | Turn page |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | Search in the book |
+| <kbd>Ctrl</kbd> + <kbd>D</kbd> | Add or remove a bookmark |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>Ctrl</kbd> + <kbd>−</kbd> | Font size |
+| <kbd>F11</kbd> | Full screen |
+| <kbd>Esc</kbd> | Close panel, note or selection |
 
 ## Code signing policy
 
@@ -126,9 +229,14 @@ other systems only in these cases:
   It can be turned off, or limited to «Reading a book» without the title, in **Settings**.
 - **WebView2:** if Microsoft Edge WebView2 is missing, the installer downloads it from Microsoft.
 
-## Licencia
+## 📄 License
 
-ReadIt es software libre bajo la licencia [GNU GPL v3](LICENSE).
+ReadIt is free software released under the [GNU General Public License v3.0](LICENSE).
 
-Incluye [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), con pdf.js (Apache 2.0), zip.js y fflate,
-y las fuentes Literata y Atkinson Hyperlegible (SIL Open Font License 1.1).
+It includes [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT) with pdf.js (Apache 2.0), zip.js and fflate,
+and the Literata and Atkinson Hyperlegible fonts (SIL Open Font License 1.1).
+
+<div align="center">
+<br>
+<sub>Made with 💜 for people who love reading.</sub>
+</div>
