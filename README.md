@@ -9,7 +9,6 @@
 Your library, your highlights, your reading habits — all on your own computer.
 
 [![Latest release](https://img.shields.io/github/v/release/DRosadoS/readit-releases?style=flat-square&color=7c3aed&label=release)](https://github.com/DRosadoS/readit-releases/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/DRosadoS/readit-releases/total?style=flat-square&color=a78bfa)](https://github.com/DRosadoS/readit-releases/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/DRosadoS/readit/build.yml?style=flat-square&label=build)](https://github.com/DRosadoS/readit/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-7c3aed?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat-square)](https://github.com/DRosadoS/readit-releases/releases/latest)
