@@ -1,0 +1,3 @@
+# Las migraciones se incrustan en la app y se comprueban por checksum: sus bytes no pueden
+# cambiar según el sistema que haga el checkout (core.autocrlf en Windows añadiría CRLF).
+*.sql text eol=lf

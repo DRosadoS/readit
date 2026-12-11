@@ -3,6 +3,7 @@ import { createHashRouter, RouterProvider } from 'react-router'
 import { DialogHost } from './app/dialogs'
 import { Root } from './app/Root'
 import { Toaster } from './app/Toaster'
+import { UpdateBanner } from './app/UpdateBanner'
 import { WindowControls } from './app/WindowControls'
 import { LibraryLayout } from './library/LibraryLayout'
 import { LibraryView } from './library/LibraryView'
@@ -47,10 +48,11 @@ export function App() {
     if (ready) applyAppTheme(appTheme)
   }, [ready, appTheme])
 
-  // Busca versiones nuevas al arrancar y cada pocas horas (solo en la app instalada)
+  // Busca versiones nuevas al arrancar y cada pocas horas (solo en la app instalada).
+  // También si la biblioteca no abre: una versión nueva puede ser justo lo que lo arregla.
   useEffect(() => {
-    if (ready) startUpdateChecks()
-  }, [ready])
+    if (ready || error) startUpdateChecks()
+  }, [ready, error])
 
   useEffect(() => {
     Promise.all([useSettings.getState().load(), useLibrary.getState().load()])
@@ -68,6 +70,7 @@ export function App() {
           <h1 className="mb-2 text-lg font-semibold">{t.app.libraryOpenError}</h1>
           <p className="text-muted">{error}</p>
         </div>
+        <UpdateBanner />
       </div>
     )
   }

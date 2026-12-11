@@ -11,7 +11,7 @@
 // Usa la cuenta de GitHub que ya tiene guardada Git (Git Credential Manager).
 
 import { execFileSync, execSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -33,6 +33,13 @@ if (!existsSync(KEY)) fail(`No encuentro la clave de firma en ${KEY}. Sin ella n
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim()
 if (git('status', '--porcelain')) fail('Hay cambios sin guardar en git. Haz commit antes de publicar.')
+
+// Las migraciones van incrustadas y se validan por checksum: con CRLF (checkout en Windows con
+// core.autocrlf) el checksum cambia y las apps ya instaladas no podrían abrir la biblioteca.
+const migrationsDir = join(ROOT, 'src-tauri', 'migrations')
+for (const name of readdirSync(migrationsDir))
+  if (readFileSync(join(migrationsDir, name), 'utf8').includes('\r'))
+    fail(`${name} tiene saltos de línea CRLF. Vuelve a sacarlo de git con LF (ver .gitattributes).`)
 
 // --- 1. Versión ---------------------------------------------------------------
 const confPath = join(ROOT, 'src-tauri', 'tauri.conf.json')
