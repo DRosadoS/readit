@@ -94,3 +94,41 @@ src-tauri/    backend Rust: importación de archivos, migraciones, ventana
 ```
 
 Los scripts que traigan los EPUB se bloquean con la Content Security Policy de la app, como recomienda foliate-js.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Windows installers are built from this repository by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml))
+and each release is signed only after manual approval.
+
+Team roles:
+
+- Committers and reviewers: [DRosadoS](https://github.com/DRosadoS)
+- Approvers: [DRosadoS](https://github.com/DRosadoS)
+
+Contributions from anyone else (pull requests) are reviewed by a committer before they are merged.
+
+## Privacy policy
+
+ReadIt does not collect analytics or telemetry and has no user accounts. Your library, highlights, notes
+and reading statistics stay on your computer (`%APPDATA%\com.readit.desktop`). The program connects to
+other systems only in these cases:
+
+- **Update checks:** at startup and every 6 hours it downloads `latest.json` from GitHub
+  ([DRosadoS/readit-releases](https://github.com/DRosadoS/readit-releases)) and, if you accept an update,
+  the new installer. GitHub sees your IP address ([GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
+- **Catalog:** only when you open the catalog, search or download a book, it contacts the source you
+  choose: Project Gutenberg, Wikisource / Wikimedia ([privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy))
+  or the OPDS catalogs you add yourself.
+- **Discord:** if Discord is running on your computer, ReadIt tells the local Discord app which book you are
+  reading and your progress, so it is shown on your Discord profile ([Discord Privacy Policy](https://discord.com/privacy)).
+  It can be turned off, or limited to «Reading a book» without the title, in **Settings**.
+- **WebView2:** if Microsoft Edge WebView2 is missing, the installer downloads it from Microsoft.
+
+## Licencia
+
+ReadIt es software libre bajo la licencia [GNU GPL v3](LICENSE).
+
+Incluye [foliate-js](https://github.com/johnfactotum/foliate-js) (MIT), con pdf.js (Apache 2.0), zip.js y fflate,
+y las fuentes Literata y Atkinson Hyperlegible (SIL Open Font License 1.1).
