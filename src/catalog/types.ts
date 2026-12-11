@@ -44,8 +44,8 @@ export interface CatalogSource {
   description: string
   /** Muestra el selector de idioma. */
   languages?: boolean
-  /** Búsquedas de ejemplo cuando no se ha buscado nada. */
-  suggestions?: string[]
+  /** Búsquedas de ejemplo cuando no se ha buscado nada (en el idioma de la interfaz). */
+  suggestions?(): string[]
   /** Página inicial (destacados, populares…). `null` si la fuente solo funciona buscando. */
   home(language: string): Promise<CatalogPage | null>
   search(query: string, language: string): Promise<CatalogPage>
@@ -56,13 +56,5 @@ export interface CatalogSource {
   resolve?(book: CatalogBook): Promise<CatalogBook>
 }
 
-export const LANGUAGES: { id: string; label: string }[] = [
-  { id: 'es', label: 'Español' },
-  { id: 'en', label: 'Inglés' },
-  { id: 'fr', label: 'Francés' },
-  { id: 'de', label: 'Alemán' },
-  { id: 'it', label: 'Italiano' },
-  { id: 'pt', label: 'Portugués' },
-  { id: 'ca', label: 'Catalán' },
-  { id: '', label: 'Todos los idiomas' },
-]
+/** Idiomas del filtro del catálogo (códigos ISO; el nombre se muestra en el idioma de la app). '' = todos. */
+export const LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ca', '']

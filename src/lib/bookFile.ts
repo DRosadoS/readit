@@ -15,7 +15,7 @@ const MIME: Record<string, string> = {
 /** Lee el libro de la biblioteca (asset protocol) y lo devuelve como File para foliate-js. */
 export async function loadBookFile(path: string, format: string): Promise<File> {
   const res = await fetch(convertFileSrc(path))
-  if (!res.ok) throw new Error(`No se pudo leer el archivo del libro (${res.status})`)
+  if (!res.ok) throw new Error(`ERR:file_read:${res.status}`)
   const blob = await res.blob()
   return new File([blob], `book.${format}`, { type: MIME[format] ?? '' })
 }

@@ -33,6 +33,8 @@ pub struct Presence {
     /// Inicio de la actividad (ms desde 1970): Discord muestra el tiempo transcurrido.
     start: Option<i64>,
     large_text: Option<String>,
+    /// Texto del botón de descarga, en el idioma de la app.
+    button: Option<String>,
 }
 
 pub struct DiscordState(Mutex<Sender<Option<Presence>>>);
@@ -69,6 +71,7 @@ fn send(client: &mut DiscordIpcClient, p: &Presence) -> Result<(), discord_rich_
     let details = fit(&p.details);
     let state = p.state.as_deref().map(fit);
     let large_text = fit(p.large_text.as_deref().unwrap_or("ReadIt"));
+    let button = fit(p.button.as_deref().unwrap_or("Download ReadIt"));
     let mut act = activity::Activity::new()
         .activity_type(activity::ActivityType::Playing)
         .details(details.as_str())
@@ -77,7 +80,7 @@ fn send(client: &mut DiscordIpcClient, p: &Presence) -> Result<(), discord_rich_
                 .large_image(LOGO_URL)
                 .large_text(large_text.as_str()),
         )
-        .buttons(vec![activity::Button::new("Descargar ReadIt", DOWNLOAD_URL)]);
+        .buttons(vec![activity::Button::new(button.as_str(), DOWNLOAD_URL)]);
     if let Some(state) = state.as_deref() {
         act = act.state(state);
     }

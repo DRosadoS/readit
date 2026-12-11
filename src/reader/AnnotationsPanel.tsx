@@ -3,6 +3,7 @@ import { compare } from 'foliate-js/epubcfi.js'
 import { Bookmark, Download, MessageSquareText, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Annotation } from '../db/types'
+import { getT, useT } from '../i18n'
 import { errorMessage, formatShortDate } from '../lib/format'
 import { toast } from '../stores/toasts'
 import { annotationsToMarkdown } from './annotationsExport'
@@ -33,6 +34,7 @@ export function AnnotationsPanel({
   onClose(): void
 }) {
   const [tab, setTab] = useState<'highlight' | 'bookmark'>('highlight')
+  const t = useT()
   const sorted = useMemo(() => [...annotations].sort(byPosition), [annotations])
   const visible = sorted.filter((a) => a.kind === tab)
   const counts = { highlight: 0, bookmark: 0 }
@@ -41,19 +43,19 @@ export function AnnotationsPanel({
   const exportMarkdown = async () => {
     try {
       const path = await invoke<string | null>('export_text', {
-        defaultName: `${book.title.replace(/[\\/:*?"<>|]/g, '')} - notas.md`,
+        defaultName: getT().annotations.fileName(book.title.replace(/[\\/:*?"<>|]/g, '')),
         contents: annotationsToMarkdown(book, sorted),
       })
-      if (path) toast('Notas exportadas', 'success')
+      if (path) toast(getT().annotations.exported, 'success')
     } catch (e) {
-      toast(`No se pudieron exportar: ${errorMessage(e)}`, 'error')
+      toast(getT().annotations.exportFailed(errorMessage(e)), 'error')
     }
   }
 
   // Agrupar por capítulo manteniendo el orden del libro
   const groups: { chapter: string; items: Annotation[] }[] = []
   for (const a of visible) {
-    const chapter = a.chapter || 'Sin capítulo'
+    const chapter = a.chapter || t.common.noChapter
     const last = groups[groups.length - 1]
     if (last?.chapter === chapter) last.items.push(a)
     else groups.push({ chapter, items: [a] })
@@ -62,10 +64,10 @@ export function AnnotationsPanel({
   return (
     <SidePanel
       side="right"
-      title="Notas y marcadores"
+      title={t.annotations.title}
       onClose={onClose}
       actions={
-        <button className="r-btn" title="Exportar a Markdown" aria-label="Exportar a Markdown" disabled={!annotations.length} onClick={exportMarkdown}>
+        <button className="r-btn" title={t.annotations.exportMarkdown} aria-label={t.annotations.exportMarkdown} disabled={!annotations.length} onClick={exportMarkdown}>
           <Download size={16} />
         </button>
       }
@@ -80,7 +82,7 @@ export function AnnotationsPanel({
                 tab === k ? 'bg-(--r-bg) font-semibold shadow-sm' : 'text-(--r-muted)'
               }`}
             >
-              {k === 'highlight' ? 'Subrayados' : 'Marcadores'}
+              {k === 'highlight' ? t.annotations.highlights : t.annotations.bookmarks}
               <span className="text-(--r-faint) tabular-nums">{counts[k]}</span>
             </button>
           ))}
@@ -91,8 +93,8 @@ export function AnnotationsPanel({
         {groups.length === 0 && (
           <p className="px-6 py-10 text-center text-[13px] leading-relaxed text-(--r-muted)">
             {tab === 'highlight'
-              ? 'Selecciona texto en el libro para subrayarlo o añadir una nota.'
-              : 'Pulsa el icono de marcador (o Ctrl+D) para marcar la página actual.'}
+              ? t.annotations.emptyHighlights
+              : t.annotations.emptyBookmarks}
           </p>
         )}
         {groups.map((g, i) => (
@@ -125,7 +127,7 @@ export function AnnotationsPanel({
                   {a.kind === 'highlight' && (
                     <button
                       className="r-btn size-7"
-                      title={a.note ? 'Editar nota' : 'Añadir nota'}
+                      title={a.note ? t.common.editNote : t.common.addNote}
                       onClick={(e) => {
                         e.stopPropagation()
                         onEditNote(a)
@@ -136,7 +138,7 @@ export function AnnotationsPanel({
                   )}
                   <button
                     className="r-btn size-7"
-                    title="Eliminar"
+                    title={t.common.delete}
                     onClick={(e) => {
                       e.stopPropagation()
                       onDelete(a)

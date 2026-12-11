@@ -1,6 +1,7 @@
 import { Dialog } from 'radix-ui'
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
+import { useT } from '../i18n'
 
 /* Diálogos imperativos: `await confirmDialog({...})` / `await promptDialog({...})`. */
 
@@ -38,6 +39,7 @@ export function promptDialog(opts: Omit<PromptRequest, 'kind' | 'resolve'>): Pro
 
 export function DialogHost() {
   const current = useDialogs((s) => s.current)
+  const t = useT()
   const [value, setValue] = useState('')
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
 
@@ -111,14 +113,14 @@ export function DialogHost() {
               )}
               <div className="mt-6 flex justify-end gap-2">
                 <button type="button" className="btn" onClick={() => close(false)}>
-                  Cancelar
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={!canSubmit}
                   className={current.kind === 'confirm' && current.danger ? 'btn-danger' : 'btn-accent'}
                 >
-                  {current.confirmLabel ?? 'Aceptar'}
+                  {current.confirmLabel ?? t.common.ok}
                 </button>
               </div>
             </form>

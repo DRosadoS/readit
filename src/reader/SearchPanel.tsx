@@ -1,5 +1,6 @@
 import { LoaderCircle, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../i18n'
 import type { ReaderController, SearchGroup } from './controller'
 import { SidePanel } from './SidePanel'
 
@@ -18,6 +19,7 @@ export function SearchPanel({
   const [searched, setSearched] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const t = useT()
   const token = useRef({ cancelled: false })
 
   const run = async (q: string) => {
@@ -60,7 +62,7 @@ export function SearchPanel({
   const total = groups.reduce((n, g) => n + g.subitems.length, 0)
 
   return (
-    <SidePanel side="right" title="Buscar en el libro" onClose={onClose}>
+    <SidePanel side="right" title={t.search.title} onClose={onClose}>
       <div className="sticky top-0 z-10 border-b border-(--r-line) bg-(--r-panel) p-3">
         <form
           onSubmit={(e) => {
@@ -80,17 +82,17 @@ export function SearchPanel({
                 onClose()
               }
             }}
-            placeholder="Buscar y pulsar Intro"
+            placeholder={t.search.placeholder}
             className="h-9 w-full rounded-lg border border-(--r-line) bg-(--r-bg) pr-3 pl-8 text-[13px] text-(--r-fg) outline-none placeholder:text-(--r-faint) focus:border-accent"
           />
         </form>
         <div className="mt-2 flex h-4 items-center gap-2 text-[12px] text-(--r-muted)">
           {progress !== null ? (
             <>
-              <LoaderCircle size={12} className="animate-spin" /> Buscando… {Math.round(progress * 100)} %
+              <LoaderCircle size={12} className="animate-spin" /> {t.common.searching} {Math.round(progress * 100)} %
             </>
           ) : searched.length >= 2 ? (
-            total === 1 ? '1 resultado' : `${total} resultados`
+            t.search.results(total)
           ) : null}
         </div>
       </div>
@@ -99,7 +101,7 @@ export function SearchPanel({
         {groups.map((g, gi) => (
           <section key={gi} className="mb-2">
             <h3 className="truncate px-2 py-1.5 text-[11px] font-semibold tracking-wide text-(--r-muted) uppercase">
-              {g.label || 'Sin capítulo'}
+              {g.label || t.common.noChapter}
             </h3>
             {g.subitems.map((r) => (
               <button
@@ -120,7 +122,7 @@ export function SearchPanel({
           </section>
         ))}
         {progress === null && searched.length >= 2 && total === 0 && (
-          <p className="p-6 text-center text-[13px] text-(--r-muted)">No se ha encontrado «{searched}».</p>
+          <p className="p-6 text-center text-[13px] text-(--r-muted)">{t.search.notFound(searched)}</p>
         )}
       </div>
     </SidePanel>

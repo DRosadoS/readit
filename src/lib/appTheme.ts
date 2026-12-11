@@ -4,11 +4,7 @@ import { useSyncExternalStore } from 'react'
 /** Tema de la interfaz: el de Windows o uno fijo elegido en la app. */
 export type AppTheme = 'system' | 'light' | 'dark'
 
-export const APP_THEMES: { id: AppTheme; label: string }[] = [
-  { id: 'system', label: 'Sistema' },
-  { id: 'light', label: 'Claro' },
-  { id: 'dark', label: 'Oscuro' },
-]
+export const APP_THEMES: AppTheme[] = ['system', 'light', 'dark']
 
 // Copia local para pintar el tema correcto antes de que cargue la base de datos (sin parpadeo)
 const CACHE_KEY = 'readit:app-theme'

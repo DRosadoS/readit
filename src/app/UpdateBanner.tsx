@@ -1,4 +1,5 @@
 import { Download, LoaderCircle, RefreshCw, Sparkles, X } from 'lucide-react'
+import { useT } from '../i18n'
 import { useUpdate } from '../stores/update'
 
 /** Tarjeta de «Nueva versión disponible» en la esquina inferior derecha de la biblioteca. */
@@ -6,6 +7,7 @@ export function UpdateBanner() {
   const status = useUpdate((s) => s.status)
   const dismissed = useUpdate((s) => s.dismissed)
   const { install, dismiss } = useUpdate.getState()
+  const t = useT()
 
   if (status.kind === 'available' && status.update.version === dismissed) return null
   if (status.kind !== 'available' && status.kind !== 'downloading' && status.kind !== 'installing' && !(status.kind === 'error' && status.update))
@@ -27,11 +29,11 @@ export function UpdateBanner() {
             <Sparkles size={16} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-fg">Nueva versión de ReadIt</p>
-            <p className="text-[12px] text-muted">Versión {update.version} disponible</p>
+            <p className="text-[13px] font-semibold text-fg">{t.update.bannerTitle}</p>
+            <p className="text-[12px] text-muted">{t.update.bannerVersion(update.version)}</p>
           </div>
           {(status.kind === 'available' || status.kind === 'error') && (
-            <button className="icon-btn -mt-1 -mr-1 size-7" aria-label="Más tarde" onClick={dismiss}>
+            <button className="icon-btn -mt-1 -mr-1 size-7" aria-label={t.update.later} onClick={dismiss}>
               <X size={14} />
             </button>
           )}
@@ -41,7 +43,7 @@ export function UpdateBanner() {
           <p className="mt-3 line-clamp-4 text-[12px] leading-relaxed whitespace-pre-line text-muted">{notes}</p>
         )}
 
-        {status.kind === 'error' && <p className="mt-3 text-[12px] text-danger">No se pudo actualizar: {status.message}</p>}
+        {status.kind === 'error' && <p className="mt-3 text-[12px] text-danger">{t.update.failed(status.message)}</p>}
 
         {status.kind === 'downloading' && (
           <div className="mt-3">
@@ -52,25 +54,25 @@ export function UpdateBanner() {
               />
             </div>
             <p className="mt-1.5 text-[11px] text-subtle">
-              Descargando… {status.progress !== null ? `${Math.round(status.progress * 100)} %` : ''}
+              {t.update.downloading} {status.progress !== null ? `${Math.round(status.progress * 100)} %` : ''}
             </p>
           </div>
         )}
 
         {status.kind === 'installing' && (
           <p className="mt-3 flex items-center gap-2 text-[12px] text-muted">
-            <LoaderCircle size={14} className="animate-spin" /> Instalando… ReadIt se reiniciará solo.
+            <LoaderCircle size={14} className="animate-spin" /> {t.update.installing}
           </p>
         )}
 
         {(status.kind === 'available' || status.kind === 'error') && (
           <div className="mt-4 flex justify-end gap-2">
             <button className="btn" onClick={dismiss}>
-              Más tarde
+              {t.update.later}
             </button>
             <button className="btn-accent" onClick={() => void install()}>
               {status.kind === 'error' ? <RefreshCw size={14} /> : <Download size={14} />}
-              {status.kind === 'error' ? 'Reintentar' : 'Actualizar'}
+              {status.kind === 'error' ? t.common.retry : t.update.install}
             </button>
           </div>
         )}

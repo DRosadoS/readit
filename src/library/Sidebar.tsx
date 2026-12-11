@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, BookOpen, CircleCheck, Compass, Folder, Library, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { BarChart3, BookMarked, BookOpen, CircleCheck, Compass, Folder, Library, Pencil, Plus, Search, Settings, Trash2, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ContextMenu } from 'radix-ui'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -6,6 +6,7 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { confirmDialog, promptDialog } from '../app/dialogs'
 import { dailySeconds } from '../db/sessions'
 import type { Collection } from '../db/types'
+import { getT, useT } from '../i18n'
 import { useCatalog } from '../catalog/store'
 import { useLibrary } from '../stores/library'
 import { useSettings } from '../stores/settings'
@@ -55,16 +56,17 @@ function NavItem({
 function CollectionItem({ collection, active, count }: { collection: Collection; active: boolean; count: number }) {
   const { addToCollection, renameCollection, deleteCollection, reorderCollections } = useLibrary()
   const [dropping, setDropping] = useState(false)
+  const t = useT()
 
   const rename = async () => {
-    const name = await promptDialog({ title: 'Renombrar colección', initial: collection.name, confirmLabel: 'Guardar' })
+    const name = await promptDialog({ title: t.sidebar.renameCollection, initial: collection.name, confirmLabel: t.common.save })
     if (name?.trim()) await renameCollection(collection.id, name.trim())
   }
   const remove = async () => {
     const ok = await confirmDialog({
-      title: `¿Eliminar la colección «${collection.name}»?`,
-      message: 'Los libros no se borran: seguirán en tu biblioteca.',
-      confirmLabel: 'Eliminar',
+      title: t.sidebar.deleteCollectionTitle(collection.name),
+      message: t.sidebar.deleteCollectionMessage,
+      confirmLabel: t.common.delete,
       danger: true,
     })
     if (ok) await deleteCollection(collection.id)
@@ -96,7 +98,7 @@ function CollectionItem({ collection, active, count }: { collection: Collection;
               e.preventDefault()
               await addToCollection(collection.id, bookId)
               const title = useLibrary.getState().books.find((b) => b.id === bookId)?.title
-              toast(`«${title}» añadido a «${collection.name}»`, 'success')
+              toast(getT().sidebar.addedToCollection(title ?? '', collection.name), 'success')
             } else if (movedId && movedId !== collection.id) {
               e.preventDefault()
               const ids = useLibrary.getState().collections.map((c) => c.id).filter((id) => id !== movedId)
@@ -112,10 +114,10 @@ function CollectionItem({ collection, active, count }: { collection: Collection;
       <ContextMenu.Portal>
         <ContextMenu.Content className="menu">
           <ContextMenu.Item className="menu-item" onSelect={rename}>
-            <Pencil size={15} className="text-muted" /> Renombrar…
+            <Pencil size={15} className="text-muted" /> {t.sidebar.rename}
           </ContextMenu.Item>
           <ContextMenu.Item className="menu-item danger" onSelect={remove}>
-            <Trash2 size={15} /> Eliminar colección…
+            <Trash2 size={15} /> {t.sidebar.deleteCollection}
           </ContextMenu.Item>
         </ContextMenu.Content>
       </ContextMenu.Portal>
@@ -135,11 +137,12 @@ function useTodayMinutes() {
 function GoalPill() {
   const goal = useSettings((s) => s.dailyGoalMinutes)
   const minutes = useTodayMinutes()
+  const t = useT()
   const pct = Math.min(1, minutes / Math.max(1, goal))
   const r = 7
   const c = 2 * Math.PI * r
   return (
-    <span className="flex items-center gap-1.5 text-[12px] text-subtle tabular-nums" title={`Hoy: ${minutes} de ${goal} min`}>
+    <span className="flex items-center gap-1.5 text-[12px] text-subtle tabular-nums" title={t.sidebar.goalTitle(minutes, goal)}>
       {minutes}/{goal} min
       <svg width="18" height="18" viewBox="0 0 18 18" className="-rotate-90">
         <circle cx="9" cy="9" r={r} fill="none" stroke="var(--line-strong)" strokeWidth="2.5" />
@@ -170,6 +173,7 @@ export function Sidebar() {
   const isActive = (s: Shelf) => onLibrary && shelf === s
   const countStatus = (status: string) => books.filter((b) => b.status === status).length
   const downloading = useCatalog((s) => Object.values(s.downloads).filter((d) => d.status !== 'error').length)
+  const t = useT()
 
   return (
     <aside className="flex w-[260px] shrink-0 flex-col pb-3">
@@ -178,7 +182,7 @@ export function Sidebar() {
           <Search size={15} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-subtle" />
           <input
             className="input bg-elevated/70 pr-8 pl-8"
-            placeholder="Buscar título o autor"
+            placeholder={t.sidebar.searchPlaceholder}
             value={search}
             onChange={(e) => useUi.setState({ librarySearch: e.target.value })}
             onKeyDown={(e) => e.key === 'Escape' && useUi.setState({ librarySearch: '' })}
@@ -186,7 +190,7 @@ export function Sidebar() {
           {search && (
             <button
               className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted hover:bg-hover"
-              aria-label="Borrar búsqueda"
+              aria-label={t.common.clearSearch}
               onClick={() => useUi.setState({ librarySearch: '' })}
             >
               <X size={13} />
@@ -196,26 +200,26 @@ export function Sidebar() {
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">
-        <div className="menu-label px-3 pt-1">Biblioteca</div>
-        <NavItem to="/" icon={Library} label="Todos los libros" count={books.length} active={isActive('all')} />
-        <NavItem to="/?shelf=reading" icon={BookOpen} label="Leyendo ahora" count={countStatus('reading')} active={isActive('reading')} />
-        <NavItem to="/?shelf=want" icon={BookMarked} label="Quiero leer" count={countStatus('want')} active={isActive('want')} />
-        <NavItem to="/?shelf=finished" icon={CircleCheck} label="Terminados" count={countStatus('finished')} active={isActive('finished')} />
+        <div className="menu-label px-3 pt-1">{t.common.library}</div>
+        <NavItem to="/" icon={Library} label={t.shelves.all} count={books.length} active={isActive('all')} />
+        <NavItem to="/?shelf=reading" icon={BookOpen} label={t.shelves.reading} count={countStatus('reading')} active={isActive('reading')} />
+        <NavItem to="/?shelf=want" icon={BookMarked} label={t.shelves.want} count={countStatus('want')} active={isActive('want')} />
+        <NavItem to="/?shelf=finished" icon={CircleCheck} label={t.shelves.finished} count={countStatus('finished')} active={isActive('finished')} />
 
-        <div className="menu-label mt-4 px-3">Descubrir</div>
-        <NavItem to="/catalog" icon={Compass} label="Catálogo" active={location.pathname === '/catalog'}>
-          {downloading > 0 && <span className="size-1.5 animate-pulse rounded-full bg-accent" title="Descargando" />}
+        <div className="menu-label mt-4 px-3">{t.sidebar.discover}</div>
+        <NavItem to="/catalog" icon={Compass} label={t.sidebar.catalog} active={location.pathname === '/catalog'}>
+          {downloading > 0 && <span className="size-1.5 animate-pulse rounded-full bg-accent" title={t.sidebar.downloading} />}
         </NavItem>
 
         <div className="mt-4 flex items-center justify-between pr-1">
-          <span className="menu-label px-3">Colecciones</span>
-          <button className="icon-btn size-6" aria-label="Nueva colección" title="Nueva colección" onClick={() => void createCollectionInteractive()}>
+          <span className="menu-label px-3">{t.sidebar.collections}</span>
+          <button className="icon-btn size-6" aria-label={t.sidebar.newCollection} title={t.sidebar.newCollection} onClick={() => void createCollectionInteractive()}>
             <Plus size={14} />
           </button>
         </div>
         {collections.length === 0 && (
           <p className="px-3 py-1 text-[12px] leading-relaxed text-subtle">
-            Crea colecciones y arrastra libros a ellas para organizarlos.
+            {t.sidebar.collectionsEmpty}
           </p>
         )}
         {collections.map((c) => (
@@ -229,9 +233,10 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-2 border-t border-line px-3 pt-2">
-        <NavItem to="/stats" icon={BarChart3} label="Estadísticas" active={location.pathname === '/stats'}>
+        <NavItem to="/stats" icon={BarChart3} label={t.sidebar.stats} active={location.pathname === '/stats'}>
           <GoalPill />
         </NavItem>
+        <NavItem to="/settings" icon={Settings} label={t.sidebar.settings} active={location.pathname === '/settings'} />
       </div>
     </aside>
   )

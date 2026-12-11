@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { useEffect } from 'react'
+import { getT, useLocale } from '../i18n'
 import { useSettings } from '../stores/settings'
 import { formatPercent } from './format'
 
@@ -9,6 +10,8 @@ interface Presence {
   state?: string
   start?: number
   largeText?: string
+  /** Texto del botón «Descargar ReadIt» del perfil. */
+  button?: string
 }
 
 export type Activity =
@@ -21,17 +24,20 @@ let timer: ReturnType<typeof setTimeout> | undefined
 let lastSent = ''
 
 function toPresence(a: Activity, showBook: boolean): Presence {
+  const t = getT()
+  const button = t.discord.button
   if (a.kind === 'library') {
-    const details = a.section === 'catalog' ? 'Buscando libros en el catálogo' : a.section === 'stats' ? 'Mirando sus estadísticas' : 'En la biblioteca'
-    return { details, state: a.books === 1 ? '1 libro' : `${a.books} libros`, start: appStart }
+    const details = t.discord[a.section]
+    return { details, state: t.common.books(a.books), start: appStart, button }
   }
-  const pct = `${formatPercent(a.fraction)} leído`
-  if (!showBook) return { details: 'Leyendo un libro', state: pct, start: a.since }
+  const pct = t.discord.percentRead(formatPercent(a.fraction))
+  if (!showBook) return { details: t.discord.readingABook, state: pct, start: a.since, button }
   return {
     details: a.title,
     state: a.author ? `${a.author} · ${pct}` : pct,
     start: a.since,
     largeText: a.chapter ? `${a.title} — ${a.chapter}` : a.title,
+    button,
   }
 }
 
@@ -57,7 +63,8 @@ useSettings.subscribe((s, prev) => {
 
 /** Declara la actividad de la pantalla actual mientras está montada. */
 export function useDiscordActivity(activity: Activity | null) {
-  const key = JSON.stringify(activity)
+  // El idioma forma parte de la clave: al cambiarlo se vuelve a mandar la actividad traducida
+  const key = JSON.stringify(activity) + useLocale()
   useEffect(() => {
     current = activity
     schedule()

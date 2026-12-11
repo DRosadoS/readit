@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { confirmDialog, promptDialog } from '../app/dialogs'
 import { uid } from '../db/client'
+import { getT, languageName, useLocale, useT } from '../i18n'
 import { errorMessage } from '../lib/format'
 import { coverGradient } from '../library/coverGen'
 import { useLibrary } from '../stores/library'
@@ -80,11 +81,12 @@ function DownloadButton({ book, sourceId }: { book: CatalogBook; sourceId: strin
   const links = useSettings((s) => s.catalogLinks)
   const books = useLibrary((s) => s.books)
   const bookId = libraryIdOf(book.key, links, books)
+  const t = useT()
 
   if (bookId) {
     return (
       <button className="btn w-full text-accent-text" onClick={() => navigate(`/read/${bookId}`)}>
-        <BookOpen size={14} /> Leer
+        <BookOpen size={14} /> {t.catalog.read}
       </button>
     )
   }
@@ -92,10 +94,10 @@ function DownloadButton({ book, sourceId }: { book: CatalogBook; sourceId: strin
     const progress = state.status === 'downloading' ? state.progress : null
     const label =
       progress !== null
-        ? `Descargando ${Math.round(progress * 100)} %`
+        ? t.catalog.downloadingPercent(Math.round(progress * 100))
         : book.download?.slow && state.status === 'downloading'
-          ? 'Generando EPUB…'
-          : 'Preparando…'
+          ? t.catalog.generating
+          : t.catalog.preparing
     return (
       <div className="flex h-8 flex-col justify-center gap-1" role="status">
         <div className="h-1.5 overflow-hidden rounded-full bg-hover">
@@ -111,17 +113,18 @@ function DownloadButton({ book, sourceId }: { book: CatalogBook; sourceId: strin
   return (
     <button
       className="btn w-full"
-      title={state?.status === 'error' ? state.message : book.download ? `Descargar ${book.download.format}` : 'Descargar'}
+      title={state?.status === 'error' ? state.message : book.download ? t.catalog.downloadFormat(book.download.format) : t.catalog.download}
       onClick={() => void downloadBook(sourceId, book)}
     >
       {state?.status === 'error' ? <RotateCcw size={14} /> : <Download size={14} />}
-      {state?.status === 'error' ? 'Reintentar' : 'Descargar'}
+      {state?.status === 'error' ? t.common.retry : t.catalog.download}
     </button>
   )
 }
 
 function CatalogCard({ book, sourceId }: { book: CatalogBook; sourceId: string }) {
   const error = useCatalog((s) => (s.downloads[book.key]?.status === 'error' ? s.downloads[book.key] : null))
+  const t = useT()
   return (
     <div className="flex min-w-0 flex-col" title={book.summary}>
       <div className="relative aspect-[2/3] w-full">
@@ -131,7 +134,7 @@ function CatalogCard({ book, sourceId }: { book: CatalogBook; sourceId: string }
       </div>
       <div className="mt-2.5 min-w-0">
         <p className="line-clamp-2 text-[13px] leading-snug font-medium text-fg">{book.title}</p>
-        <p className="mt-0.5 truncate text-[12px] text-muted">{book.author || 'Autor desconocido'}</p>
+        <p className="mt-0.5 truncate text-[12px] text-muted">{book.author || t.common.unknownAuthor}</p>
       </div>
       <div className="mt-auto pt-2">
         <DownloadButton book={book} sourceId={sourceId} />
@@ -143,7 +146,10 @@ function CatalogCard({ book, sourceId }: { book: CatalogBook; sourceId: string }
 
 function LanguageMenu() {
   const language = useSettings((s) => s.catalogLanguage)
-  const label = LANGUAGES.find((l) => l.id === language)?.label ?? 'Todos los idiomas'
+  const t = useT()
+  const locale = useLocale()
+  const nameOf = (code: string) => (code ? languageName(code, locale) : t.catalog.allLanguages)
+  const label = nameOf(LANGUAGES.includes(language) ? language : '')
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
@@ -153,7 +159,7 @@ function LanguageMenu() {
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="end" sideOffset={4}>
-          <DropdownMenu.Label className="menu-label">Idioma de los libros</DropdownMenu.Label>
+          <DropdownMenu.Label className="menu-label">{t.catalog.booksLanguage}</DropdownMenu.Label>
           <DropdownMenu.RadioGroup
             value={language}
             onValueChange={(v) => {
@@ -161,9 +167,9 @@ function LanguageMenu() {
               void reload()
             }}
           >
-            {LANGUAGES.map((l) => (
-              <DropdownMenu.RadioItem key={l.id} value={l.id} className="menu-item">
-                <span className="flex-1">{l.label}</span>
+            {LANGUAGES.map((code) => (
+              <DropdownMenu.RadioItem key={code} value={code} className="menu-item">
+                <span className="flex-1">{nameOf(code)}</span>
                 <DropdownMenu.ItemIndicator className="text-accent-text">✓</DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
             ))}
@@ -175,11 +181,12 @@ function LanguageMenu() {
 }
 
 async function addOpdsCatalog() {
+  const t = getT()
   const url = await promptDialog({
-    title: 'Añadir catálogo OPDS',
-    label: 'Pega la dirección OPDS de un catálogo de libros: tu servidor Calibre o Kavita, una biblioteca digital…',
+    title: t.catalog.addOpdsTitle,
+    label: t.catalog.addOpdsLabel,
     placeholder: 'https://…/opds',
-    confirmLabel: 'Añadir',
+    confirmLabel: t.common.add,
   })
   const trimmed = url?.trim()
   if (!trimmed) return
@@ -187,7 +194,7 @@ async function addOpdsCatalog() {
     const href = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`).href
     const existing = useSettings.getState().opdsCatalogs.find((c) => c.url === href)
     if (existing) {
-      toast(`Ya tienes el catálogo «${existing.name}»`)
+      toast(t.catalog.alreadyAdded(existing.name))
       void selectSource(`opds-${existing.id}`)
       return
     }
@@ -195,10 +202,10 @@ async function addOpdsCatalog() {
     const catalog = { id: uid(), name: name.slice(0, 40), url: href }
     const { opdsCatalogs, set } = useSettings.getState()
     set('opdsCatalogs', [...opdsCatalogs, catalog])
-    toast(`Catálogo «${catalog.name}» añadido`, 'success')
+    toast(t.catalog.added(catalog.name), 'success')
     void selectSource(`opds-${catalog.id}`)
   } catch (e) {
-    toast(`No se pudo añadir el catálogo: ${errorMessage(e)}`, 'error', 8000)
+    toast(t.catalog.addFailed(errorMessage(e)), 'error', 8000)
   }
 }
 
@@ -206,10 +213,11 @@ async function removeOpdsCatalog(sourceId: string) {
   const { opdsCatalogs, set } = useSettings.getState()
   const catalog = opdsCatalogs.find((c) => `opds-${c.id}` === sourceId)
   if (!catalog) return
+  const t = getT()
   const ok = await confirmDialog({
-    title: `¿Quitar el catálogo «${catalog.name}»?`,
-    message: 'Los libros que ya descargaste siguen en tu biblioteca.',
-    confirmLabel: 'Quitar',
+    title: t.catalog.removeTitle(catalog.name),
+    message: t.catalog.removeMessage,
+    confirmLabel: t.common.remove,
     danger: true,
   })
   if (!ok) return
@@ -228,6 +236,7 @@ export function CatalogView() {
   const [text, setText] = useState(query)
   const current = stack.at(-1)
   const isCustom = sourceId.startsWith('opds-')
+  const t = useT()
 
   useEffect(() => {
     if (!useCatalog.getState().stack.length && !useCatalog.getState().loading) void loadHome()
@@ -235,18 +244,18 @@ export function CatalogView() {
   useEffect(() => setText(query), [query, sourceId])
 
   const heading = query
-    ? `Resultados para «${query}»`
+    ? t.catalog.resultsFor(query)
     : stack.length > 1
       ? current?.title
       : sourceId === 'gutenberg'
-        ? 'Los más descargados'
+        ? t.catalog.mostDownloaded
         : current?.page.title || source.name
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-8 pt-7 pb-4">
-        <h1 className="font-display text-[28px] leading-tight font-semibold">Catálogo</h1>
-        <p className="mt-0.5 text-[13px] text-muted">Libros gratuitos y legales para descargar en tu biblioteca</p>
+        <h1 className="font-display text-[28px] leading-tight font-semibold">{t.catalog.title}</h1>
+        <p className="mt-0.5 text-[13px] text-muted">{t.catalog.subtitle}</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           {sources.map((s) => (
@@ -264,9 +273,9 @@ export function CatalogView() {
           <button
             onClick={() => void addOpdsCatalog()}
             className="flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg"
-            title="Añadir un catálogo OPDS (Calibre, Kavita, bibliotecas…)"
+            title={t.catalog.addCatalogHint}
           >
-            <Plus size={13} /> Añadir catálogo
+            <Plus size={13} /> {t.catalog.addCatalog}
           </button>
         </div>
 
@@ -281,7 +290,7 @@ export function CatalogView() {
             <Search size={15} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-subtle" />
             <input
               className="input h-9 pr-8 pl-8"
-              placeholder={`Buscar título o autor en ${source.name}`}
+              placeholder={t.catalog.searchIn(source.name)}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
@@ -295,7 +304,7 @@ export function CatalogView() {
               <button
                 type="button"
                 className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted hover:bg-hover"
-                aria-label="Borrar búsqueda"
+                aria-label={t.common.clearSearch}
                 onClick={() => {
                   setText('')
                   if (query) void loadHome()
@@ -307,14 +316,14 @@ export function CatalogView() {
           </div>
           {source.languages && <LanguageMenu />}
           <button type="submit" className="btn-accent h-9 shrink-0 px-4">
-            Buscar
+            {t.catalog.search}
           </button>
         </form>
         <div className="mt-2 flex items-center gap-2 text-[12px] text-subtle">
           <span className="min-w-0 truncate">{source.description}</span>
           {isCustom && (
             <button className="flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-muted hover:bg-hover hover:text-danger" onClick={() => void removeOpdsCatalog(sourceId)}>
-              <Trash2 size={12} /> Quitar catálogo
+              <Trash2 size={12} /> {t.catalog.removeCatalog}
             </button>
           )}
         </div>
@@ -323,8 +332,8 @@ export function CatalogView() {
       <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-10">
         {!query && source.suggestions && stack.length <= 1 && (
           <div className="mb-6 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[12px] text-subtle">Prueba con:</span>
-            {source.suggestions.map((s) => (
+            <span className="mr-1 text-[12px] text-subtle">{t.catalog.tryWith}</span>
+            {source.suggestions().map((s) => (
               <button
                 key={s}
                 className="h-7 rounded-full bg-hover px-3 text-[12px] text-fg transition-colors hover:bg-pressed"
@@ -348,20 +357,20 @@ export function CatalogView() {
         {loading ? (
           <div className="mt-20 flex flex-col items-center gap-3 text-[13px] text-muted">
             <LoaderCircle size={22} className="animate-spin text-accent-text" />
-            {query ? 'Buscando…' : 'Cargando catálogo…'}
+            {query ? t.common.searching : t.catalog.loading}
           </div>
         ) : error && !current ? (
           <div className="mx-auto mt-16 flex max-w-sm flex-col items-center text-center">
-            <h2 className="font-display text-[17px] font-semibold">No se pudo cargar el catálogo</h2>
+            <h2 className="font-display text-[17px] font-semibold">{t.catalog.loadFailed}</h2>
             <p className="mt-2 text-[13px] text-muted">{error}</p>
             <button className="btn mt-4" onClick={() => void reload()}>
-              <RotateCcw size={14} /> Reintentar
+              <RotateCcw size={14} /> {t.common.retry}
             </button>
           </div>
         ) : !current ? (
           <div className="mx-auto mt-14 flex max-w-sm flex-col items-center text-center">
             <Search size={34} strokeWidth={1.5} className="mb-4 text-accent-text" />
-            <h2 className="font-display text-[17px] font-semibold">Busca una obra o un autor</h2>
+            <h2 className="font-display text-[17px] font-semibold">{t.catalog.emptyTitle}</h2>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">{source.description}</p>
           </div>
         ) : (
@@ -389,7 +398,7 @@ export function CatalogView() {
 
             {current.page.books.length === 0 && current.page.folders.length === 0 ? (
               <p className="mt-10 text-center text-[13px] text-muted">
-                Sin resultados. Prueba con otras palabras{source.languages ? ' o con «Todos los idiomas»' : ''}.
+                {t.catalog.noResults(!!source.languages)}
               </p>
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-x-7 gap-y-8">
@@ -402,7 +411,7 @@ export function CatalogView() {
             {current.page.next && (
               <div className="mt-8 flex justify-center">
                 <button className="btn" disabled={loadingMore} onClick={() => void loadMore()}>
-                  {loadingMore && <LoaderCircle size={14} className="animate-spin" />} Cargar más
+                  {loadingMore && <LoaderCircle size={14} className="animate-spin" />} {t.catalog.loadMore}
                 </button>
               </div>
             )}
@@ -411,8 +420,7 @@ export function CatalogView() {
         )}
 
         <p className="mx-auto mt-12 max-w-xl text-center text-[11px] leading-relaxed text-subtle">
-          ReadIt solo incluye fuentes legales de libros libres o de dominio público. Las obras de Project Gutenberg son de
-          dominio público en EE. UU.: si vives en otro país, comprueba que también lo sean allí antes de descargarlas.
+          {t.catalog.legal}
         </p>
       </div>
     </div>

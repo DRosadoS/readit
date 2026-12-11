@@ -10,6 +10,8 @@ import { errorMessage } from './lib/format'
 import { ReaderView } from './reader/ReaderView'
 import { StatsView } from './stats/StatsView'
 import { CatalogView } from './catalog/CatalogView'
+import { SettingsView } from './settings/SettingsView'
+import { useT } from './i18n'
 import { useLibrary } from './stores/library'
 import { useSettings } from './stores/settings'
 import { applyAppTheme } from './lib/appTheme'
@@ -26,6 +28,7 @@ const router = createHashRouter([
           { index: true, element: <LibraryView /> },
           { path: 'stats', element: <StatsView /> },
           { path: 'catalog', element: <CatalogView /> },
+          { path: 'settings', element: <SettingsView /> },
         ],
       },
       { path: '/read/:bookId', element: <ReaderView /> },
@@ -37,6 +40,7 @@ export function App() {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const appTheme = useSettings((s) => s.appTheme)
+  const t = useT()
 
   // Tema de la interfaz (Sistema / Claro / Oscuro), en cuanto se conocen los ajustes y al cambiarlo
   useEffect(() => {
@@ -61,7 +65,7 @@ export function App() {
           <WindowControls />
         </div>
         <div className="m-auto max-w-md p-8 text-center">
-          <h1 className="mb-2 text-lg font-semibold">No se pudo abrir la biblioteca</h1>
+          <h1 className="mb-2 text-lg font-semibold">{t.app.libraryOpenError}</h1>
           <p className="text-muted">{error}</p>
         </div>
       </div>

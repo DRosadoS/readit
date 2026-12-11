@@ -3,6 +3,7 @@ import { Bookmark, ChevronLeft, List, NotebookPen, Search } from 'lucide-react'
 import { Slider } from 'radix-ui'
 import { useEffect, useState } from 'react'
 import { WindowControls } from '../app/WindowControls'
+import { useT } from '../i18n'
 import { formatMinutes, formatPercent } from '../lib/format'
 import { AppearancePopover } from './AppearancePopover'
 
@@ -41,6 +42,7 @@ export function ReaderTopBar({
   onHover(hover: boolean): void
 }) {
   const toggle = (p: Exclude<Panel, null>) => onPanel(panel === p ? null : p)
+  const t = useT()
   return (
     <>
       {/* Título del capítulo, tenue, en el margen superior mientras se lee */}
@@ -57,18 +59,18 @@ export function ReaderTopBar({
         onMouseLeave={() => onHover(false)}
         className={`absolute inset-x-0 top-0 z-20 flex h-12 items-center gap-1 border-b border-(--r-line) bg-(--r-bar) pl-2 backdrop-blur-xl ${fade(visible)}`}
       >
-        <button className="r-btn w-auto gap-1 pr-2.5 pl-1.5 text-[13px]" onClick={onBack} title="Volver a la biblioteca">
-          <ChevronLeft size={18} /> Biblioteca
+        <button className="r-btn w-auto gap-1 pr-2.5 pl-1.5 text-[13px]" onClick={onBack} title={t.reader.backToLibrary}>
+          <ChevronLeft size={18} /> {t.common.library}
         </button>
-        <button className="r-btn" data-active={panel === 'toc'} onClick={() => toggle('toc')} title="Índice" aria-label="Índice">
+        <button className="r-btn" data-active={panel === 'toc'} onClick={() => toggle('toc')} title={t.reader.toc} aria-label={t.reader.toc}>
           <List size={18} />
         </button>
         <button
           className="r-btn"
           data-active={panel === 'notes'}
           onClick={() => toggle('notes')}
-          title="Notas y marcadores"
-          aria-label="Notas y marcadores"
+          title={t.reader.notesAndBookmarks}
+          aria-label={t.reader.notesAndBookmarks}
         >
           <NotebookPen size={17} />
         </button>
@@ -83,8 +85,8 @@ export function ReaderTopBar({
           className="r-btn"
           data-active={panel === 'search'}
           onClick={() => toggle('search')}
-          title="Buscar (Ctrl+F)"
-          aria-label="Buscar"
+          title={t.reader.searchShortcut}
+          aria-label={t.reader.search}
         >
           <Search size={17} />
         </button>
@@ -92,8 +94,8 @@ export function ReaderTopBar({
         <button
           className="r-btn"
           onClick={onToggleBookmark}
-          title={bookmarked ? 'Quitar marcador (Ctrl+D)' : 'Añadir marcador (Ctrl+D)'}
-          aria-label="Marcador"
+          title={bookmarked ? t.reader.removeBookmark : t.reader.addBookmark}
+          aria-label={t.reader.bookmark}
         >
           <Bookmark size={17} className={bookmarked ? 'text-accent-text' : ''} fill={bookmarked ? 'currentColor' : 'none'} />
         </button>
@@ -122,6 +124,7 @@ export function ProgressFooter({
 }) {
   const fraction = location?.fraction ?? 0
   const [dragging, setDragging] = useState<number | null>(null)
+  const t = useT()
   useEffect(() => setDragging(null), [location])
 
   const left = location?.time?.section
@@ -129,11 +132,11 @@ export function ProgressFooter({
     left === undefined
       ? ''
       : atEnd
-        ? 'Final del libro'
+        ? t.reader.endOfBook
         : left < 1
-          ? 'Último tramo del capítulo'
-          : `${formatMinutes(left)} para terminar el capítulo`
-  const page = location?.pageItem?.label ? `Pág. ${location.pageItem.label}` : null
+          ? t.reader.lastStretch
+          : t.reader.chapterLeft(formatMinutes(left))
+  const page = location?.pageItem?.label ? t.reader.page(location.pageItem.label) : null
   const shown = dragging ?? (atEnd ? 1 : fraction)
 
   return (
@@ -159,7 +162,7 @@ export function ProgressFooter({
           value={[Math.round(shown * 1000)]}
           onValueChange={([v]) => setDragging(v / 1000)}
           onValueCommit={([v]) => onSeek(v / 1000)}
-          aria-label="Posición en el libro"
+          aria-label={t.reader.position}
         >
           <Slider.Track className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-(--r-line)">
             <Slider.Range className="absolute h-full bg-accent" style={{ backgroundImage: 'var(--gradient-primary)' }} />

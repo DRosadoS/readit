@@ -11,13 +11,13 @@ export interface ThemeColors {
   dark: boolean
 }
 
-export const THEMES: Record<Exclude<ThemeId, 'auto'>, ThemeColors & { label: string }> = {
+export const THEMES: Record<Exclude<ThemeId, 'auto'>, ThemeColors> = {
   // Paleta ReadIt: enlaces en violeta; Gris y Oscuro usan los grises azulados de la marca
-  light: { label: 'Claro', bg: '#ffffff', fg: '#111827', link: '#6d28d9', accent: '#7c3aed', dark: false },
-  sepia: { label: 'Sepia', bg: '#f6efe1', fg: '#4b3b28', link: '#6d28d9', accent: '#7c3aed', dark: false },
-  gray: { label: 'Gris', bg: '#374151', fg: '#e5e7eb', link: '#c4b5fd', accent: '#c4b5fd', dark: true },
-  dark: { label: 'Oscuro', bg: '#111827', fg: '#d1d5db', link: '#c4b5fd', accent: '#a78bfa', dark: true },
-  black: { label: 'Negro', bg: '#000000', fg: '#cbd5e1', link: '#c4b5fd', accent: '#a78bfa', dark: true },
+  light: { bg: '#ffffff', fg: '#111827', link: '#6d28d9', accent: '#7c3aed', dark: false },
+  sepia: { bg: '#f6efe1', fg: '#4b3b28', link: '#6d28d9', accent: '#7c3aed', dark: false },
+  gray: { bg: '#374151', fg: '#e5e7eb', link: '#c4b5fd', accent: '#c4b5fd', dark: true },
+  dark: { bg: '#111827', fg: '#d1d5db', link: '#c4b5fd', accent: '#a78bfa', dark: true },
+  black: { bg: '#000000', fg: '#cbd5e1', link: '#c4b5fd', accent: '#a78bfa', dark: true },
 }
 
 export function resolveTheme(id: ThemeId, systemDark: boolean): ThemeColors {
@@ -25,9 +25,12 @@ export function resolveTheme(id: ThemeId, systemDark: boolean): ThemeColors {
   return THEMES[id]
 }
 
-/** `family`: dentro del libro (fuentes propias con @font-face). `preview`: en la interfaz. */
-export const FONTS: Record<FontId, { label: string; family: string | null; preview?: string }> = {
-  original: { label: 'Original', family: null },
+/**
+ * `family`: dentro del libro (fuentes propias con @font-face). `preview`: en la interfaz.
+ * `label`: nombre de la fuente (sin `label`, se traduce: «Original»).
+ */
+export const FONTS: Record<FontId, { label?: string; family: string | null; preview?: string }> = {
+  original: { family: null },
   literata: { label: 'Literata', family: '"Readit Literata", Georgia, serif', preview: '"Literata Variable", Georgia, serif' },
   georgia: { label: 'Georgia', family: 'Georgia, "Times New Roman", serif' },
   palatino: { label: 'Palatino', family: '"Palatino Linotype", Palatino, "Book Antiqua", serif' },
@@ -36,24 +39,24 @@ export const FONTS: Record<FontId, { label: string; family: string | null; previ
 }
 
 /** Márgenes → atributos del paginador de foliate-js (gap en %, ancho máximo de columna en px). */
-export const MARGINS: Record<MarginId, { label: string; gap: number; maxInline: number }> = {
-  narrow: { label: 'Estrechos', gap: 4, maxInline: 860 },
-  normal: { label: 'Normales', gap: 7, maxInline: 720 },
-  wide: { label: 'Amplios', gap: 11, maxInline: 600 },
+export const MARGINS: Record<MarginId, { gap: number; maxInline: number }> = {
+  narrow: { gap: 4, maxInline: 860 },
+  normal: { gap: 7, maxInline: 720 },
+  wide: { gap: 11, maxInline: 600 },
 }
 
 export const LINE_HEIGHTS = [
-  { label: 'Compacto', value: 1.3 },
-  { label: 'Normal', value: 1.5 },
-  { label: 'Amplio', value: 1.75 },
+  { id: 'compact', value: 1.3 },
+  { id: 'normal', value: 1.5 },
+  { id: 'relaxed', value: 1.75 },
 ] as const
 
 export const HIGHLIGHT_COLORS = {
-  yellow: { label: 'Amarillo', hex: '#f5c518' },
-  green: { label: 'Verde', hex: '#4cc36b' },
-  blue: { label: 'Azul', hex: '#4a9df8' },
-  pink: { label: 'Rosa', hex: '#f0609e' },
-  purple: { label: 'Morado', hex: '#a46cf2' },
+  yellow: { hex: '#f5c518' },
+  green: { hex: '#4cc36b' },
+  blue: { hex: '#4a9df8' },
+  pink: { hex: '#f0609e' },
+  purple: { hex: '#a46cf2' },
 } as const
 
 /** Mezcla dos colores #rrggbb; `t` es el peso del segundo (0–1). */

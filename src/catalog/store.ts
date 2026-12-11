@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { importFromUrl } from '../library/importBooks'
+import { getT } from '../i18n'
 import { errorMessage } from '../lib/format'
 import { useSettings } from '../stores/settings'
 import { BUILTIN_SOURCES, opdsSource } from './sources'
@@ -87,7 +88,7 @@ export function search(query: string) {
   if (!q) return loadHome()
   const source = sourceById(useCatalog.getState().sourceId)
   useCatalog.setState({ query: q })
-  return load(`«${q}»`, () => source.search(q, useSettings.getState().catalogLanguage))
+  return load(`“${q}”`, () => source.search(q, useSettings.getState().catalogLanguage))
 }
 
 /** Vuelve a cargar lo que se está viendo (tras cambiar el idioma o un error). */
@@ -157,13 +158,13 @@ export async function downloadBook(sourceId: string, book: CatalogBook) {
     const source = sourceById(sourceId)
     const resolved = book.download ? book : await source.resolve?.(book)
     const download = resolved?.download
-    if (!download) throw new Error('Este libro no tiene descarga disponible')
+    if (!download) throw new Error(getT().catalog.noDownload)
     setDownload(book.key, { status: 'downloading', progress: null })
     const summary = await importFromUrl(download.url, download.fileName, book.title, (progress) =>
       setDownload(book.key, { status: 'downloading', progress }),
     )
     const added = summary.added[0] ?? summary.duplicates[0]
-    if (!added) throw new Error(summary.failed[0]?.error ?? 'No se pudo añadir el libro')
+    if (!added) throw new Error(summary.failed[0]?.error ?? getT().catalog.addBookFailed)
     const { catalogLinks, set } = useSettings.getState()
     set('catalogLinks', { ...catalogLinks, [book.key]: added.id })
     setDownload(book.key, null)

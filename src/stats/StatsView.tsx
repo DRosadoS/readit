@@ -2,14 +2,13 @@ import { Minus, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { dailySeconds, perBookSeconds } from '../db/sessions'
+import { useT } from '../i18n'
 import { BookCover } from '../library/BookCover'
 import { formatMinutes } from '../lib/format'
 import { useLibrary } from '../stores/library'
-import { useSettings } from '../stores/settings'
+import { GOAL_OPTIONS, stepGoal, useSettings } from '../stores/settings'
 import { DailyBars, GoalRing } from './charts'
 import { computeStreaks, dayKey, lastNDays, secondsOn, type DayValue } from './streaks'
-
-const GOAL_OPTIONS = [5, 10, 15, 20, 30, 45, 60, 90, 120]
 
 function Card({ title, subtitle, children, className = '' }: { title: string; subtitle?: string; children: ReactNode; className?: string }) {
   return (
@@ -31,10 +30,9 @@ function StatTile({ label, value, detail }: { label: string; value: string; deta
   )
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
 export function StatsView() {
   const navigate = useNavigate()
+  const t = useT()
   const books = useLibrary((s) => s.books)
   const goal = useSettings((s) => s.dailyGoalMinutes)
   const setSetting = useSettings((s) => s.set)
@@ -64,11 +62,7 @@ export function StatsView() {
     }
   }, [days, books, goal])
 
-  const changeGoal = (dir: 1 | -1) => {
-    const idx = GOAL_OPTIONS.findIndex((g) => g >= goal)
-    const next = GOAL_OPTIONS[Math.max(0, Math.min(GOAL_OPTIONS.length - 1, (idx === -1 ? GOAL_OPTIONS.length - 1 : idx) + dir))]
-    setSetting('dailyGoalMinutes', next)
-  }
+  const changeGoal = (dir: 1 | -1) => setSetting('dailyGoalMinutes', stepGoal(goal, dir))
 
   const bookRows = perBook
     .map((r) => ({ ...r, book: books.find((b) => b.id === r.book_id) }))
@@ -78,25 +72,25 @@ export function StatsView() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="px-8 pt-7 pb-6">
-        <h1 className="font-display text-[28px] leading-tight font-semibold">Estadísticas</h1>
-        <p className="mt-0.5 text-[13px] text-muted">Tu tiempo de lectura y tus metas</p>
+        <h1 className="font-display text-[28px] leading-tight font-semibold">{t.stats.title}</h1>
+        <p className="mt-0.5 text-[13px] text-muted">{t.stats.subtitle}</p>
       </div>
 
       {stats && (
         <div className="grid gap-4 px-8 pb-10 xl:grid-cols-[320px_1fr]">
-          <Card title="Meta diaria" subtitle={stats.todayMinutes >= goal ? '¡Meta de hoy cumplida!' : 'Minutos leídos hoy'}>
+          <Card title={t.stats.dailyGoal} subtitle={stats.todayMinutes >= goal ? t.stats.goalReached : t.stats.minutesToday}>
             <div className="flex flex-col items-center gap-5">
               <GoalRing minutes={stats.todayMinutes} goal={goal} />
               <div className="flex items-center gap-3">
-                <button className="btn size-8 px-0" aria-label="Reducir meta" onClick={() => changeGoal(-1)} disabled={goal <= GOAL_OPTIONS[0]}>
+                <button className="btn size-8 px-0" aria-label={t.stats.decreaseGoal} onClick={() => changeGoal(-1)} disabled={goal <= GOAL_OPTIONS[0]}>
                   <Minus size={14} />
                 </button>
                 <span className="w-28 text-center text-[13px]">
-                  Meta: <strong>{goal} min</strong>
+                  {t.stats.goal} <strong>{goal} min</strong>
                 </span>
                 <button
                   className="btn size-8 px-0"
-                  aria-label="Aumentar meta"
+                  aria-label={t.stats.increaseGoal}
                   onClick={() => changeGoal(1)}
                   disabled={goal >= GOAL_OPTIONS[GOAL_OPTIONS.length - 1]}
                 >
@@ -107,23 +101,27 @@ export function StatsView() {
           </Card>
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
-            <StatTile label="Racha actual" value={plural(stats.streaks.current, 'día', 'días')} detail="Días seguidos cumpliendo la meta" />
-            <StatTile label="Mejor racha" value={plural(stats.streaks.best, 'día', 'días')} />
+            <StatTile label={t.stats.currentStreak} value={t.stats.days(stats.streaks.current)} detail={t.stats.streakDetail} />
+            <StatTile label={t.stats.bestStreak} value={t.stats.days(stats.streaks.best)} />
             <StatTile
-              label="Tiempo total"
+              label={t.stats.totalTime}
               value={stats.totalSeconds ? formatMinutes(Math.floor(stats.totalSeconds / 60)) : '0 min'}
-              detail={plural(stats.daysRead, 'día de lectura', 'días de lectura')}
+              detail={t.stats.readingDays(stats.daysRead)}
             />
-            <StatTile label={`Terminados en ${stats.year}`} value={String(stats.finishedThisYear.length)} detail="libros" />
+            <StatTile
+              label={t.stats.finishedIn(stats.year)}
+              value={String(stats.finishedThisYear.length)}
+              detail={t.stats.booksWord(stats.finishedThisYear.length)}
+            />
           </div>
 
-          <Card title="Minutos de lectura por día" subtitle="Últimos 30 días · la línea marca tu meta diaria" className="xl:col-span-2">
+          <Card title={t.stats.minutesPerDay} subtitle={t.stats.last30} className="xl:col-span-2">
             <DailyBars days={stats.last30} goalMinutes={goal} />
           </Card>
 
-          <Card title="Tiempo por libro" subtitle="Los libros a los que más tiempo has dedicado">
+          <Card title={t.stats.timePerBook} subtitle={t.stats.timePerBookHint}>
             {bookRows.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-muted">Empieza a leer para ver tus estadísticas.</p>
+              <p className="py-6 text-center text-[13px] text-muted">{t.stats.startReading}</p>
             ) : (
               <ul className="space-y-3">
                 {bookRows.map(({ book, seconds }) => (
@@ -144,9 +142,9 @@ export function StatsView() {
             )}
           </Card>
 
-          <Card title={`Terminados en ${stats.year}`} subtitle={plural(stats.finishedThisYear.length, 'libro', 'libros')}>
+          <Card title={t.stats.finishedIn(stats.year)} subtitle={t.common.books(stats.finishedThisYear.length)}>
             {stats.finishedThisYear.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-muted">Los libros que termines este año aparecerán aquí.</p>
+              <p className="py-6 text-center text-[13px] text-muted">{t.stats.finishedEmpty}</p>
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-4">
                 {stats.finishedThisYear.map((b) => (

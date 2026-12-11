@@ -1,5 +1,6 @@
 import type { TocItem } from 'foliate-js/view.js'
 import { useEffect, useRef } from 'react'
+import { useT } from '../i18n'
 import { SidePanel } from './SidePanel'
 
 function TocList({
@@ -13,6 +14,7 @@ function TocList({
   currentHref: string | undefined
   onSelect(href: string): void
 }) {
+  const t = useT()
   return (
     <ul>
       {items.map((item, i) => {
@@ -28,7 +30,7 @@ function TocList({
               title={item.label}
               onClick={() => item.href && onSelect(item.href)}
             >
-              {item.label?.trim() || 'Sin título'}
+              {item.label?.trim() || t.common.untitled}
             </button>
             {item.subitems?.length ? (
               <TocList items={item.subitems} depth={depth + 1} currentHref={currentHref} onSelect={onSelect} />
@@ -56,6 +58,7 @@ export function TocPanel({
   onClose(): void
 }) {
   const listRef = useRef<HTMLDivElement>(null)
+  const t = useT()
   useEffect(() => {
     listRef.current?.querySelector('[data-current]')?.scrollIntoView({ block: 'center' })
   }, [])
@@ -64,7 +67,7 @@ export function TocPanel({
     <>
       {/* Fondo para cerrar al hacer clic fuera */}
       <div className="absolute inset-0 z-10" onClick={onClose} />
-      <SidePanel side="left" title="Índice" onClose={onClose}>
+      <SidePanel side="left" title={t.reader.toc} onClose={onClose}>
         <div className="border-b border-(--r-line) px-4 py-3">
           <div className="line-clamp-2 font-serif text-[15px] leading-snug font-semibold">{title}</div>
           {author && <div className="mt-0.5 truncate text-[12px] text-(--r-muted)">{author}</div>}
@@ -73,7 +76,7 @@ export function TocPanel({
           {toc.length ? (
             <TocList items={toc} depth={0} currentHref={currentHref} onSelect={onSelect} />
           ) : (
-            <p className="p-4 text-center text-[13px] text-(--r-muted)">Este libro no tiene índice.</p>
+            <p className="p-4 text-center text-[13px] text-(--r-muted)">{t.reader.noToc}</p>
           )}
         </div>
       </SidePanel>

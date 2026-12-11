@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { getT } from '../i18n'
 
 /** Descarga una página de catálogo (la petición la hace Rust: sin CORS y sin abrir la CSP). */
 export const catalogFetch = (url: string) => invoke<string>('catalog_fetch', { url })
@@ -8,7 +9,7 @@ export async function catalogJson<T>(url: string): Promise<T> {
   try {
     return JSON.parse(text) as T
   } catch {
-    throw new Error('El servidor devolvió una respuesta no válida')
+    throw new Error(getT().catalog.invalidResponse)
   }
 }
 

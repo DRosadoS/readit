@@ -1,6 +1,7 @@
 import { Copy, MessageSquareText, Search, Trash2, Underline } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { HighlightColor, HighlightStyle } from '../db/types'
+import { useT } from '../i18n'
 import { HIGHLIGHT_COLORS } from './themes'
 
 /**
@@ -31,6 +32,7 @@ export function SelectionMenu({
   onDelete?(): void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const t = useT()
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
   useLayoutEffect(() => {
@@ -49,7 +51,7 @@ export function SelectionMenu({
     <div
       ref={ref}
       role="toolbar"
-      aria-label="Opciones de selección"
+      aria-label={t.highlight.toolbar}
       className="fixed z-30 flex items-center gap-0.5 rounded-xl bg-[#111827] p-1 shadow-pop ring-1 ring-[#1f2937]"
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, animation: 'pop-in 120ms ease-out' }}
       onMouseDown={(e) => e.preventDefault()}
@@ -58,8 +60,8 @@ export function SelectionMenu({
         {(Object.entries(HIGHLIGHT_COLORS) as [HighlightColor, (typeof HIGHLIGHT_COLORS)[HighlightColor]][]).map(([id, c]) => (
           <button
             key={id}
-            aria-label={c.label}
-            title={c.label}
+            aria-label={t.highlight.colors[id]}
+            title={t.highlight.colors[id]}
             onClick={() => onColor(id)}
             className={`size-5 rounded-full transition-transform hover:scale-110 ${color === id ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111827]' : ''}`}
             style={{ background: c.hex }}
@@ -67,22 +69,22 @@ export function SelectionMenu({
         ))}
       </div>
       <span className="mx-1 h-5 w-px bg-white/15" />
-      <button className={`${btn} ${style === 'underline' ? 'bg-white/15 text-white' : ''}`} title="Subrayar con línea" onClick={onToggleUnderline}>
+      <button className={`${btn} ${style === 'underline' ? 'bg-white/15 text-white' : ''}`} title={t.highlight.underline} onClick={onToggleUnderline}>
         <Underline size={16} />
       </button>
-      <button className={btn} title={hasNote ? 'Editar nota' : 'Añadir nota'} onClick={onNote}>
+      <button className={btn} title={hasNote ? t.common.editNote : t.common.addNote} onClick={onNote}>
         <MessageSquareText size={16} />
       </button>
-      <button className={btn} title="Copiar" onClick={onCopy}>
+      <button className={btn} title={t.highlight.copy} onClick={onCopy}>
         <Copy size={15} />
       </button>
       {onSearch && (
-        <button className={btn} title="Buscar en el libro" onClick={onSearch}>
+        <button className={btn} title={t.highlight.searchInBook} onClick={onSearch}>
           <Search size={15} />
         </button>
       )}
       {onDelete && (
-        <button className={`${btn} hover:text-[#ff8a80]`} title="Eliminar subrayado" onClick={onDelete}>
+        <button className={`${btn} hover:text-[#ff8a80]`} title={t.highlight.delete} onClick={onDelete}>
           <Trash2 size={15} />
         </button>
       )}

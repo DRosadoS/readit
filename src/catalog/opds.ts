@@ -1,6 +1,7 @@
 // Lector de catálogos OPDS 1.x (Atom): el estándar de catálogos de libros que usan
 // Project Gutenberg, Calibre, Kavita, bibliotecas… https://specs.opds.io/opds-1.2
 
+import { getT } from '../i18n'
 import type { CatalogBook, CatalogDownload, CatalogFolder, CatalogPage } from './types'
 
 export interface OpdsLink {
@@ -78,7 +79,7 @@ export function parseOpds(xml: string, base: string): OpdsFeed {
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
   const root = doc.documentElement
   if (doc.querySelector('parsererror') || (root.localName !== 'feed' && root.localName !== 'entry')) {
-    throw new Error('Esta dirección no es un catálogo OPDS')
+    throw new Error(getT().catalog.notOpds)
   }
   const entryEls = root.localName === 'entry' ? [root] : children(root, 'entry')
   return {
@@ -86,7 +87,7 @@ export function parseOpds(xml: string, base: string): OpdsFeed {
     links: readLinks(root, base),
     entries: entryEls.map((e) => ({
       id: childText(e, 'id'),
-      title: childText(e, 'title') || 'Sin título',
+      title: childText(e, 'title') || getT().common.untitled,
       author: children(e, 'author')
         .map((a) => childText(a, 'name'))
         .filter(Boolean)
@@ -103,7 +104,7 @@ export function bestDownload(entry: OpdsEntry): CatalogDownload | undefined {
   for (const t of BOOK_TYPES) {
     const link = acquisitions.find((l) => baseType(l.type) === t.type)
     if (link) {
-      const safe = entry.title.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim() || 'libro'
+      const safe = entry.title.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80).trim() || 'book'
       return { url: link.href, fileName: `${safe}.${t.ext}`, format: t.format }
     }
   }

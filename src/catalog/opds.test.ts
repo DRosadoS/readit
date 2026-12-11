@@ -54,6 +54,6 @@ describe('OPDS', () => {
   })
 
   it('rechaza lo que no es OPDS', () => {
-    expect(() => parseOpds('<html><body>hola</body></html>', base)).toThrow('no es un catálogo OPDS')
+    expect(() => parseOpds('<html><body>hola</body></html>', base)).toThrow("isn't an OPDS catalog")
   })
 })

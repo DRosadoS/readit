@@ -33,6 +33,7 @@ describe('annotationsToMarkdown', () => {
     expect(md.match(/### Uno/g)).toHaveLength(1)
     expect(md).toContain('> Primera cita\n\n> Segunda\n\nMi nota')
     expect(md).toContain('### Dos\n\n> Tercera')
-    expect(md).toContain('## Marcadores\n\n- Dos — «Inicio de página…»')
+    expect(md).toContain('## Bookmarks\n\n- Dos — “Inicio de página…”')
+    expect(md).toContain('## Highlights and notes')
   })
 })

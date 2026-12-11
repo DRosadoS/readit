@@ -61,7 +61,7 @@ execSync('npm run tauri build', {
 const bundle = join(ROOT, 'src-tauri', 'target', 'release', 'bundle')
 const setupName = `${conf.productName}_${version}_x64-setup.exe`
 const setup = join(bundle, 'nsis', setupName)
-const msiName = `${conf.productName}_${version}_x64_es-ES.msi`
+const msiName = `${conf.productName}_${version}_x64_en-US.msi`
 const msi = join(bundle, 'msi', msiName)
 for (const f of [setup, `${setup}.sig`]) if (!existsSync(f)) fail(`No se generó ${f}`)
 

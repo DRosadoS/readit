@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { MenuEntries } from '../app/MenuEntries'
 import type { Book } from '../db/types'
+import { useT } from '../i18n'
 import { formatPercent } from '../lib/format'
 import { BookCover } from './BookCover'
 import type { Shelf } from './shelves'
@@ -33,10 +34,11 @@ export function BookContextMenu({ book, shelf, children }: { book: Book; shelf: 
 }
 
 export function BookDropdownMenu({ book, shelf, className = '' }: { book: Book; shelf: Shelf; className?: string }) {
+  const t = useT()
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <button className={`icon-btn size-7 ${className}`} aria-label="Más opciones" onClick={(e) => e.stopPropagation()}>
+        <button className={`icon-btn size-7 ${className}`} aria-label={t.common.moreOptions} onClick={(e) => e.stopPropagation()}>
           <MoreHorizontal size={16} />
         </button>
       </DropdownMenu.Trigger>
@@ -50,11 +52,12 @@ export function BookDropdownMenu({ book, shelf, className = '' }: { book: Book; 
 }
 
 export function StatusLabel({ book }: { book: Book }) {
-  if (book.status === 'finished') return <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Terminado</span>
+  const t = useT()
+  if (book.status === 'finished') return <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">{t.library.statusFinished}</span>
   if (book.progress > 0 && book.status !== 'want')
     return <span className="text-[12px] text-muted tabular-nums">{formatPercent(book.progress)}</span>
-  if (!book.last_opened_at) return <span className="text-[11px] font-semibold tracking-wide text-accent-text uppercase">Nuevo</span>
-  return <span className="text-[12px] text-muted">{book.status === 'want' ? 'Quiero leer' : ''}</span>
+  if (!book.last_opened_at) return <span className="text-[11px] font-semibold tracking-wide text-accent-text uppercase">{t.library.statusNew}</span>
+  return <span className="text-[12px] text-muted">{book.status === 'want' ? t.library.statusWant : ''}</span>
 }
 
 export const startBookDrag = (e: React.DragEvent, book: Book) => {
@@ -65,6 +68,7 @@ export const startBookDrag = (e: React.DragEvent, book: Book) => {
 export function BookCard({ book, shelf }: { book: Book; shelf: Shelf }) {
   const navigate = useNavigate()
   const open = () => navigate(`/read/${book.id}`)
+  const t = useT()
 
   return (
     <BookContextMenu book={book} shelf={shelf}>
@@ -83,7 +87,7 @@ export function BookCard({ book, shelf }: { book: Book; shelf: Shelf }) {
           <BookDropdownMenu book={book} shelf={shelf} className="opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100" />
         </div>
         <div className="truncate text-[13px] leading-tight font-medium">{book.title}</div>
-        <div className="truncate text-[12px] text-muted">{book.author || 'Autor desconocido'}</div>
+        <div className="truncate text-[12px] text-muted">{book.author || t.common.unknownAuthor}</div>
       </div>
     </BookContextMenu>
   )

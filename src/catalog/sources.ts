@@ -1,3 +1,4 @@
+import { getLocale, getT } from '../i18n'
 import type { OpdsCatalog } from '../stores/settings'
 import { catalogFetch, catalogJson } from './net'
 import { bestDownload, coverOf, feedToPage, fillTemplate, parseOpds, searchTemplate } from './opds'
@@ -59,9 +60,11 @@ const gutenbergSearch = (query: string, sort?: string) =>
 export const gutenberg: CatalogSource = {
   id: 'gutenberg',
   name: 'Project Gutenberg',
-  description: 'Más de 75 000 clásicos de dominio público en decenas de idiomas.',
+  get description() {
+    return getT().catalog.gutenbergDescription
+  },
   languages: true,
-  suggestions: ['Cervantes', 'Galdós', 'Shakespeare', 'Jane Austen', 'Julio Verne', 'Sherlock Holmes'],
+  suggestions: () => getT().catalog.gutenbergSuggestions,
   home: (language) => gutenbergPage(gutenbergSearch(language ? `l.${language}` : '', 'downloads')),
   search: (query, language) => gutenbergPage(gutenbergSearch(language ? `${query} l.${language}` : query)),
   more: gutenbergPage,
@@ -76,7 +79,9 @@ interface WikiSearch {
   query?: { search: { title: string; snippet: string }[] }
 }
 
-const wikiLang = (language: string) => (['es', 'en', 'fr', 'de', 'it', 'pt', 'ca'].includes(language) ? language : 'es')
+const WIKI_LANGS = ['es', 'en', 'fr', 'de', 'it', 'pt', 'ca']
+/** Wikisource tiene un sitio por idioma: con «Todos los idiomas» se usa el de la interfaz. */
+const wikiLang = (language: string) => (WIKI_LANGS.includes(language) ? language : WIKI_LANGS.includes(getLocale()) ? getLocale() : 'en')
 
 async function wikisourceBatch(q: string, lang: string, offset: number) {
   const api =
@@ -123,9 +128,11 @@ async function wikisourcePage(token: string): Promise<CatalogPage> {
 export const wikisource: CatalogSource = {
   id: 'wikisource',
   name: 'Wikisource',
-  description: 'Obras libres transcritas por voluntarios. Muy completa en español; el EPUB se genera al descargar.',
+  get description() {
+    return getT().catalog.wikisourceDescription
+  },
   languages: true,
-  suggestions: ['Bécquer', 'Lope de Vega', 'Calderón de la Barca', 'Rubén Darío', 'Lazarillo de Tormes', 'Quevedo'],
+  suggestions: () => getT().catalog.wikisourceSuggestions,
   home: async () => null,
   search: (query, language) => wikisourcePage(JSON.stringify({ q: query, lang: wikiLang(language), offset: 0 })),
   more: wikisourcePage,
@@ -147,7 +154,7 @@ export function opdsSource(catalog: OpdsCatalog): CatalogSource {
     async search(query) {
       template ??= catalogFetch(catalog.url).then((xml) => searchTemplate(parseOpds(xml, catalog.url), catalogFetch))
       const t = await template.catch(() => null)
-      if (!t) throw new Error('Este catálogo no permite buscar. Explóralo por secciones.')
+      if (!t) throw new Error(getT().catalog.noSearch)
       return open(fillTemplate(t, query))
     },
     more: open,
@@ -156,7 +163,7 @@ export function opdsSource(catalog: OpdsCatalog): CatalogSource {
       if (!book.detailUrl) return book
       const feed = parseOpds(await catalogFetch(book.detailUrl), book.detailUrl)
       const entry = feed.entries.find((e) => bestDownload(e))
-      if (!entry) throw new Error('Este libro no está disponible en un formato que ReadIt pueda abrir')
+      if (!entry) throw new Error(getT().catalog.unsupportedBook)
       return { ...book, download: bestDownload(entry), coverUrl: book.coverUrl ?? coverOf(entry) }
     },
   }

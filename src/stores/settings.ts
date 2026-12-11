@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { loadSettings, saveSetting } from '../db/settings'
 import type { HighlightColor } from '../db/types'
 import type { AppTheme } from '../lib/appTheme'
+import { DEFAULT_LOCALE, isLocale, setLocale, type Locale } from '../i18n'
 import type { FontId, MarginId, ThemeId } from '../reader/themes'
 
 export interface ReaderSettings {
@@ -28,6 +29,15 @@ export const DEFAULT_READER: ReaderSettings = {
   columns: 'auto',
 }
 
+/** Metas diarias que se pueden elegir (minutos). */
+export const GOAL_OPTIONS = [5, 10, 15, 20, 30, 45, 60, 90, 120]
+
+/** Meta siguiente (+1) o anterior (−1) de la lista. */
+export function stepGoal(goal: number, dir: 1 | -1): number {
+  const idx = GOAL_OPTIONS.findIndex((g) => g >= goal)
+  return GOAL_OPTIONS[Math.max(0, Math.min(GOAL_OPTIONS.length - 1, (idx === -1 ? GOAL_OPTIONS.length - 1 : idx) + dir))]
+}
+
 export const FONT_SIZE_MIN = 12
 export const FONT_SIZE_MAX = 36
 
@@ -42,6 +52,8 @@ export interface OpdsCatalog {
 }
 
 export interface AppSettings {
+  /** Idioma de la interfaz. */
+  language: Locale
   reader: ReaderSettings
   dailyGoalMinutes: number
   librarySort: LibrarySort
@@ -60,13 +72,14 @@ export interface AppSettings {
 }
 
 const DEFAULTS: AppSettings = {
+  language: DEFAULT_LOCALE,
   reader: DEFAULT_READER,
   dailyGoalMinutes: 15,
   librarySort: 'recent',
   libraryView: 'grid',
   highlightColor: 'yellow',
   appTheme: 'system',
-  catalogLanguage: 'es',
+  catalogLanguage: DEFAULT_LOCALE,
   catalogLinks: {},
   opdsCatalogs: [],
   discordPresence: true,
@@ -86,6 +99,7 @@ export const useSettings = create<SettingsState>((set, get) => ({
   async load() {
     const stored = await loadSettings()
     set({
+      language: isLocale(stored.language) ? stored.language : DEFAULTS.language,
       reader: { ...DEFAULT_READER, ...(stored.reader as Partial<ReaderSettings> | undefined) },
       dailyGoalMinutes: (stored.dailyGoalMinutes as number | undefined) ?? DEFAULTS.dailyGoalMinutes,
       librarySort: (stored.librarySort as LibrarySort | undefined) ?? DEFAULTS.librarySort,
@@ -110,3 +124,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
     void saveSetting(key, value)
   },
 }))
+
+// El idioma vive también en el módulo i18n (para usarlo fuera de React y en los tests)
+useSettings.subscribe((s, prev) => {
+  if (s.language !== prev.language) setLocale(s.language)
+})

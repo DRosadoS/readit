@@ -3,27 +3,19 @@ import { Dialog } from 'radix-ui'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { secondsForBook } from '../db/sessions'
+import { languageName, useLocale, useT } from '../i18n'
 import { formatDate, formatMinutes, formatPercent } from '../lib/format'
 import { useLibrary } from '../stores/library'
 import { useUi } from '../stores/ui'
 import { BookCover } from './BookCover'
-
-const STATUS_LABEL = { none: 'Sin empezar', want: 'Quiero leer', reading: 'Leyendo', finished: 'Terminado' }
-
-const languageName = (code: string | null) => {
-  if (!code) return null
-  try {
-    return new Intl.DisplayNames(['es'], { type: 'language' }).of(code) ?? code
-  } catch {
-    return code
-  }
-}
 
 export function BookInfoDialog() {
   const navigate = useNavigate()
   const id = useUi((s) => s.infoBookId)
   const book = useLibrary((s) => s.books.find((b) => b.id === id))
   const [seconds, setSeconds] = useState<number | null>(null)
+  const t = useT()
+  const locale = useLocale()
 
   useEffect(() => {
     setSeconds(null)
@@ -34,15 +26,15 @@ export function BookInfoDialog() {
 
   const rows: [string, string | null][] = book
     ? [
-        ['Editorial', book.publisher],
-        ['Idioma', languageName(book.language)],
-        ['Formato', book.format.toUpperCase()],
-        ['Estado', STATUS_LABEL[book.status]],
-        ['Progreso', formatPercent(book.progress)],
-        ['Tiempo de lectura', seconds ? formatMinutes(Math.floor(seconds / 60)) : seconds === 0 ? '—' : null],
-        ['Añadido', formatDate(book.added_at)],
-        ['Última lectura', book.last_opened_at ? formatDate(book.last_opened_at) : null],
-        ['Terminado', book.finished_at ? formatDate(book.finished_at) : null],
+        [t.bookInfo.publisher, book.publisher],
+        [t.bookInfo.language, book.language ? languageName(book.language, locale) : null],
+        [t.bookInfo.format, book.format.toUpperCase()],
+        [t.bookInfo.statusLabel, t.bookInfo.status[book.status]],
+        [t.bookInfo.progress, formatPercent(book.progress)],
+        [t.bookInfo.readingTime, seconds ? formatMinutes(Math.floor(seconds / 60)) : seconds === 0 ? '—' : null],
+        [t.bookInfo.added, formatDate(book.added_at)],
+        [t.bookInfo.lastRead, book.last_opened_at ? formatDate(book.last_opened_at) : null],
+        [t.bookInfo.finished, book.finished_at ? formatDate(book.finished_at) : null],
       ]
     : []
 
@@ -58,7 +50,7 @@ export function BookInfoDialog() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
                 <Dialog.Title className="pr-8 font-serif text-[22px] leading-tight font-semibold">{book.title}</Dialog.Title>
-                <p className="mt-1 text-[14px] text-muted">{book.author || 'Autor desconocido'}</p>
+                <p className="mt-1 text-[14px] text-muted">{book.author || t.common.unknownAuthor}</p>
                 <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
                   {rows
                     .filter(([, v]) => v)
@@ -82,11 +74,11 @@ export function BookInfoDialog() {
                       navigate(`/read/${book.id}`)
                     }}
                   >
-                    {book.progress > 0 ? 'Seguir leyendo' : 'Empezar a leer'}
+                    {book.progress > 0 ? t.bookInfo.continue : t.bookInfo.start}
                   </button>
                 </div>
               </div>
-              <Dialog.Close className="icon-btn absolute top-3 right-3" aria-label="Cerrar">
+              <Dialog.Close className="icon-btn absolute top-3 right-3" aria-label={t.common.close}>
                 <X size={16} />
               </Dialog.Close>
             </div>

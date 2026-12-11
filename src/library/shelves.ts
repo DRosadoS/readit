@@ -1,15 +1,8 @@
 import type { Book, CollectionBook } from '../db/types'
-import { collator, foldText } from '../lib/format'
+import { compareText, foldText } from '../lib/format'
 import type { LibrarySort } from '../stores/settings'
 
 export type Shelf = 'all' | 'reading' | 'want' | 'finished' | `c:${string}`
-
-export const SHELF_TITLES: Record<'all' | 'reading' | 'want' | 'finished', string> = {
-  all: 'Todos los libros',
-  reading: 'Leyendo ahora',
-  want: 'Quiero leer',
-  finished: 'Terminados',
-}
 
 export function parseShelf(value: string | null): Shelf {
   if (value === 'reading' || value === 'want' || value === 'finished') return value
@@ -42,9 +35,9 @@ export function sortBooks(books: Book[], sort: LibrarySort): Book[] {
   const out = [...books]
   switch (sort) {
     case 'title':
-      return out.sort((a, b) => collator.compare(a.title, b.title))
+      return out.sort((a, b) => compareText(a.title, b.title))
     case 'author':
-      return out.sort((a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title))
+      return out.sort((a, b) => compareText(a.author, b.author) || compareText(a.title, b.title))
     case 'added':
       return out.sort((a, b) => b.added_at - a.added_at)
     case 'recent':

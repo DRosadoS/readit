@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router'
 import { ThemeMenu } from '../app/ThemeMenu'
 import { UpdateBanner } from '../app/UpdateBanner'
 import { WindowControls } from '../app/WindowControls'
+import { useT } from '../i18n'
 import { useDiscordActivity } from '../lib/discord'
 import { useLibrary } from '../stores/library'
 import { BookInfoDialog } from './BookInfoDialog'
@@ -16,6 +17,7 @@ export function LibraryLayout() {
   const depth = useRef(0)
   const { pathname } = useLocation()
   const bookCount = useLibrary((s) => s.books.length)
+  const t = useT()
   useDiscordActivity({
     kind: 'library',
     section: pathname === '/catalog' ? 'catalog' : pathname === '/stats' ? 'stats' : 'library',
@@ -69,8 +71,8 @@ export function LibraryLayout() {
           {fileDrag && (
             <div className="pointer-events-none absolute inset-3 z-40 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-accent bg-accent-soft backdrop-blur-[2px]">
               <FilePlus2 size={40} className="text-accent-text" strokeWidth={1.5} />
-              <p className="text-[15px] font-semibold">Suelta para añadir a tu biblioteca</p>
-              <p className="text-[12px] text-muted">EPUB, MOBI, AZW3, FB2 o CBZ</p>
+              <p className="text-[15px] font-semibold">{t.app.dropTitle}</p>
+              <p className="text-[12px] text-muted">{t.app.dropFormats}</p>
             </div>
           )}
         </main>

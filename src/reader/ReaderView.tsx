@@ -9,6 +9,7 @@ import { WindowControls } from '../app/WindowControls'
 import { deleteAnnotation, insertAnnotation, listAnnotations, updateAnnotation } from '../db/annotations'
 import { markOpened, updateProgress } from '../db/books'
 import type { Annotation, HighlightColor, HighlightStyle } from '../db/types'
+import { getT, useT } from '../i18n'
 import { loadBookFile } from '../lib/bookFile'
 import { errorMessage } from '../lib/format'
 import { useAppDark } from '../lib/appTheme'
@@ -43,6 +44,7 @@ function Reader({ bookId }: { bookId: string }) {
   const settings = useSettings((s) => s.reader)
   const setReader = useSettings((s) => s.setReader)
   const theme = resolveTheme(settings.theme, useAppDark())
+  const t = useT()
 
   const hostRef = useRef<HTMLDivElement>(null)
   const ctrlRef = useRef<ReaderController | null>(null)
@@ -146,14 +148,16 @@ function Reader({ bookId }: { bookId: string }) {
     ctrlRef.current?.removeAnnotation(a)
   }
 
-  const askNote = (initial: string | null) =>
-    promptDialog({
-      title: initial ? 'Editar nota' : 'Añadir nota',
+  const askNote = (initial: string | null) => {
+    const t = getT()
+    return promptDialog({
+      title: initial ? t.common.editNote : t.common.addNote,
       multiline: true,
       initial: initial ?? '',
-      placeholder: 'Escribe tu nota… (Ctrl+Intro para guardar)',
-      confirmLabel: 'Guardar',
+      placeholder: t.reader.notePlaceholder,
+      confirmLabel: t.common.save,
     })
+  }
 
   const createHighlight = async (color: HighlightColor, style: HighlightStyle = 'highlight', withNote = false) => {
     const sel = latest.current.selection
@@ -209,7 +213,7 @@ function Reader({ bookId }: { bookId: string }) {
     )
     if (existing) {
       await removeAnnotation(existing)
-      toast('Marcador eliminado')
+      toast(getT().reader.bookmarkRemoved)
       return
     }
     const text = loc.range?.toString().replace(/\s+/g, ' ').trim().slice(0, 160) || null
@@ -224,12 +228,12 @@ function Reader({ bookId }: { bookId: string }) {
       chapter: loc.tocItem?.label ?? null,
     })
     setAnnotations((prev) => [...prev, a])
-    toast('Marcador añadido', 'success')
+    toast(getT().reader.bookmarkAdded, 'success')
   }
 
   const copyText = (text: string | null) => {
     if (!text) return
-    void navigator.clipboard.writeText(text).then(() => toast('Texto copiado'))
+    void navigator.clipboard.writeText(text).then(() => toast(getT().reader.textCopied))
   }
 
   const toggleFullscreen = async () => {
@@ -321,7 +325,7 @@ function Reader({ bookId }: { bookId: string }) {
         else if (canHide()) setChrome(false)
       },
       shortcut: (e) => shortcutRef.current(e),
-      externalLink: (href) => void openUrl(href).catch((e) => toast(`No se pudo abrir el enlace: ${errorMessage(e)}`, 'error')),
+      externalLink: (href) => void openUrl(href).catch((e) => toast(getT().reader.linkFailed(errorMessage(e)), 'error')),
     }),
     [flushSave, hideChrome, showChrome, touch],
   )
@@ -415,12 +419,12 @@ function Reader({ bookId }: { bookId: string }) {
         <div className="absolute inset-0 z-30 flex flex-col">
           <div data-tauri-drag-region className="flex h-12 items-center justify-between pl-2">
             <button className="r-btn w-auto px-3 text-[13px]" onClick={goBack}>
-              ← Biblioteca
+              ← {t.common.library}
             </button>
             <WindowControls className="h-full" />
           </div>
           <div className="m-auto max-w-md p-8 text-center">
-            <h2 className="mb-2 text-[17px] font-semibold">No se pudo abrir «{book.title}»</h2>
+            <h2 className="mb-2 text-[17px] font-semibold">{t.reader.openFailed(book.title)}</h2>
             <p className="text-[13px] text-(--r-muted)">{error}</p>
           </div>
         </div>
@@ -534,18 +538,18 @@ function Reader({ bookId }: { bookId: string }) {
           style={{ animation: 'pop-in 160ms ease-out' }}
         >
           <CircleCheck size={18} className="text-accent-text" />
-          <span className="text-[13px]">Has llegado al final. ¿Lo marcas como terminado?</span>
+          <span className="text-[13px]">{t.reader.reachedEnd}</span>
           <button
             className="btn-accent h-7"
             onClick={() => {
               void setBookStatus(bookId, 'finished')
               setFinishedPrompt(false)
-              toast(`¡Enhorabuena! «${book.title}» está en Terminados`, 'success')
+              toast(t.reader.congrats(book.title), 'success')
             }}
           >
-            Marcar como terminado
+            {t.bookMenu.markFinished}
           </button>
-          <button className="r-btn size-7" aria-label="Cerrar" onClick={() => setFinishedPrompt(false)}>
+          <button className="r-btn size-7" aria-label={t.common.close} onClick={() => setFinishedPrompt(false)}>
             <X size={14} />
           </button>
         </div>

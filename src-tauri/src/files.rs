@@ -103,7 +103,7 @@ fn header(request: &Request<'_>, name: &str) -> Result<String, String> {
         .headers()
         .get(name)
         .and_then(|v| v.to_str().ok())
-        .ok_or_else(|| format!("Falta la cabecera {name}"))?;
+        .ok_or_else(|| format!("ERR:missing_header:{name}"))?;
     urlencoding::decode(raw)
         .map(|s| s.into_owned())
         .map_err(|e| e.to_string())
@@ -112,7 +112,7 @@ fn header(request: &Request<'_>, name: &str) -> Result<String, String> {
 fn raw_body<'a>(request: &'a Request<'_>) -> Result<&'a [u8], String> {
     match request.body() {
         InvokeBody::Raw(data) => Ok(data),
-        _ => Err("Se esperaba un cuerpo binario".into()),
+        _ => Err("ERR:expected_binary".into()),
     }
 }
 
@@ -123,9 +123,9 @@ pub async fn import_book(app: AppHandle, path: String) -> Result<ImportedFile, S
     let file_name = src
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
-        .ok_or("Ruta no válida")?;
+        .ok_or("ERR:invalid_path")?;
     let format =
-        detect_format(&file_name).ok_or_else(|| format!("Formato no soportado: {file_name}"))?;
+        detect_format(&file_name).ok_or_else(|| format!("ERR:unsupported_format:{file_name}"))?;
     let hash = {
         let src = src.clone();
         tauri::async_runtime::spawn_blocking(move || hash_file(&src))
@@ -148,7 +148,7 @@ pub async fn import_book_bytes(
     let data = raw_body(&request)?;
     let file_name = header(&request, "x-file-name")?;
     let format =
-        detect_format(&file_name).ok_or_else(|| format!("Formato no soportado: {file_name}"))?;
+        detect_format(&file_name).ok_or_else(|| format!("ERR:unsupported_format:{file_name}"))?;
     let hash = hex::encode(Sha256::digest(data));
     store(&app, hash, format, file_name, |dest| fs::write(dest, data))
 }
@@ -159,7 +159,7 @@ pub async fn save_cover(app: AppHandle, request: Request<'_>) -> Result<String, 
     let data = raw_body(&request)?;
     let id = header(&request, "x-book-id")?;
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-        return Err("Identificador de libro no válido".into());
+        return Err("ERR:invalid_book_id".into());
     }
     let dest = data_subdir(&app, "covers")?.join(format!("{id}.jpg"));
     fs::write(&dest, data).map_err(|e| e.to_string())?;
@@ -174,7 +174,7 @@ pub async fn delete_book_files(app: AppHandle, paths: Vec<String>) -> Result<(),
         // Si ya no existe, no hay nada que borrar
         let Ok(path) = fs::canonicalize(&p) else { continue };
         if !path.starts_with(&root) {
-            return Err(format!("Ruta fuera de la biblioteca: {p}"));
+            return Err(format!("ERR:outside_library:{p}"));
         }
         fs::remove_file(&path).map_err(|e| e.to_string())?;
     }

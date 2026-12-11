@@ -33,7 +33,7 @@ fn client() -> Result<&'static reqwest::Client, String> {
         .user_agent(concat!(
             "ReadIt/",
             env!("CARGO_PKG_VERSION"),
-            " (lector de libros para Windows; +https://github.com/DRosadoS/readit-releases)"
+            " (ebook reader for Windows; +https://github.com/DRosadoS/readit-releases)"
         ))
         .connect_timeout(Duration::from_secs(20))
         .build()
@@ -43,18 +43,18 @@ fn client() -> Result<&'static reqwest::Client, String> {
 
 fn net_error(e: reqwest::Error) -> String {
     if e.is_timeout() {
-        "El servidor tardó demasiado en responder".into()
+        "ERR:timeout".into()
     } else if e.is_connect() {
-        "No se pudo conectar con el servidor. ¿Hay conexión a internet?".into()
+        "ERR:connect".into()
     } else {
         e.to_string()
     }
 }
 
 async fn get(url: &str, timeout: Duration) -> Result<reqwest::Response, String> {
-    let parsed = reqwest::Url::parse(url).map_err(|_| format!("Dirección no válida: {url}"))?;
+    let parsed = reqwest::Url::parse(url).map_err(|_| format!("ERR:invalid_url:{url}"))?;
     if !matches!(parsed.scheme(), "http" | "https") {
-        return Err("Solo se admiten direcciones http y https".into());
+        return Err("ERR:only_http".into());
     }
     let resp = client()?
         .get(parsed)
@@ -64,10 +64,10 @@ async fn get(url: &str, timeout: Duration) -> Result<reqwest::Response, String> 
         .map_err(net_error)?;
     let status = resp.status();
     if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
-        return Err("Este catálogo pide usuario y contraseña".into());
+        return Err("ERR:auth_required".into());
     }
     if !status.is_success() {
-        return Err(format!("El servidor respondió con un error ({status})"));
+        return Err(format!("ERR:http_status:{status}"));
     }
     Ok(resp)
 }
@@ -82,14 +82,14 @@ fn content_type(resp: &reqwest::Response) -> String {
 
 async fn read_limited(resp: reqwest::Response, max: usize) -> Result<Vec<u8>, String> {
     if resp.content_length().is_some_and(|n| n > max as u64) {
-        return Err("La respuesta es demasiado grande".into());
+        return Err("ERR:too_large".into());
     }
     let mut out = Vec::new();
     let mut stream = resp.bytes_stream();
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.map_err(net_error)?;
         if out.len() + chunk.len() > max {
-            return Err("La respuesta es demasiado grande".into());
+            return Err("ERR:too_large".into());
         }
         out.extend_from_slice(&chunk);
     }
@@ -109,7 +109,7 @@ pub async fn catalog_fetch(url: String) -> Result<String, String> {
 pub async fn catalog_image(url: String) -> Result<Response, String> {
     let resp = get(&url, Duration::from_secs(30)).await?;
     if !content_type(&resp).starts_with("image/") {
-        return Err("La portada no es una imagen".into());
+        return Err("ERR:not_image".into());
     }
     Ok(Response::new(read_limited(resp, MAX_IMAGE).await?))
 }
@@ -141,11 +141,11 @@ async fn download_to(
 ) -> Result<String, String> {
     let resp = get(url, Duration::from_secs(15 * 60)).await?;
     if content_type(&resp).starts_with("text/html") {
-        return Err("El servidor no devolvió un libro".into());
+        return Err("ERR:not_a_book".into());
     }
     let total = resp.content_length();
     if total.is_some_and(|n| n > MAX_BOOK) {
-        return Err("El libro es demasiado grande".into());
+        return Err("ERR:book_too_large".into());
     }
     let mut file = fs::File::create(tmp).map_err(|e| e.to_string())?;
     let mut hasher = Sha256::new();
@@ -158,7 +158,7 @@ async fn download_to(
         let chunk = chunk.map_err(net_error)?;
         received += chunk.len() as u64;
         if received > MAX_BOOK {
-            return Err("El libro es demasiado grande".into());
+            return Err("ERR:book_too_large".into());
         }
         if head.len() < 512 {
             head.extend_from_slice(&chunk[..chunk.len().min(512 - head.len())]);
@@ -173,7 +173,7 @@ async fn download_to(
     file.flush().map_err(|e| e.to_string())?;
     let _ = on_progress.send(DownloadProgress { received, total });
     if !looks_like_book(format, &head) {
-        return Err("El archivo descargado no es un libro válido".into());
+        return Err("ERR:invalid_download".into());
     }
     Ok(hex::encode(hasher.finalize()))
 }
@@ -188,7 +188,7 @@ pub async fn download_book(
     on_progress: Channel<DownloadProgress>,
 ) -> Result<ImportedFile, String> {
     let format =
-        files::detect_format(&file_name).ok_or_else(|| format!("Formato no soportado: {file_name}"))?;
+        files::detect_format(&file_name).ok_or_else(|| format!("ERR:unsupported_format:{file_name}"))?;
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos())

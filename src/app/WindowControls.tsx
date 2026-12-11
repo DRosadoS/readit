@@ -1,5 +1,6 @@
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { useEffect, useState } from 'react'
+import { useT } from '../i18n'
 
 /** Botones de ventana con el estilo de Windows 11 (la ventana no tiene decoraciones nativas). */
 export function WindowControls({ className = '' }: { className?: string }) {
@@ -18,20 +19,21 @@ export function WindowControls({ className = '' }: { className?: string }) {
     }
   }, [])
 
+  const t = useT()
   const win = getCurrentWindow()
   return (
     <div className={`flex h-9 shrink-0 ${className}`}>
-      <button className="caption-btn" aria-label="Minimizar" onClick={() => win.minimize()}>
+      <button className="caption-btn" aria-label={t.window.minimize} onClick={() => win.minimize()}>
         {''}
       </button>
       <button
         className="caption-btn"
-        aria-label={maximized ? 'Restaurar' : 'Maximizar'}
+        aria-label={maximized ? t.window.restore : t.window.maximize}
         onClick={() => win.toggleMaximize()}
       >
         {maximized ? '' : ''}
       </button>
-      <button className="caption-btn close" aria-label="Cerrar" onClick={() => win.close()}>
+      <button className="caption-btn close" aria-label={t.common.close} onClick={() => win.close()}>
         {''}
       </button>
     </div>

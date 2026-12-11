@@ -1,12 +1,11 @@
 import type { BookMetadata, Contributor, LangMap } from 'foliate-js/view.js'
+import { getLocale, getT } from '../i18n'
 
-const listFormat = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' })
-
-/** Título/nombre: puede ser un string o un mapa por idioma ({ es: '…', en: '…' }). */
+/** Título/nombre: puede ser un string o un mapa por idioma ({ es: '…', en: '…' }). Prefiere el idioma de la app. */
 export function formatLangMap(x?: LangMap | null): string {
   if (!x) return ''
   if (typeof x === 'string') return x
-  return x.es ?? x[Object.keys(x)[0]] ?? ''
+  return x[getLocale()] ?? x.en ?? x[Object.keys(x)[0]] ?? ''
 }
 
 const formatOne = (c: Contributor | null | undefined): string =>
@@ -20,7 +19,7 @@ export function formatContributors(c?: Contributor | Contributor[] | null): stri
     // Los EPUB de Wikisource ponen el espacio de nombres del wiki: «Autor:Gustavo Adolfo Bécquer»
     .map((s) => s.replace(/^(?:Autor|Author|Auteur|Autore|Autor\(a\)|Autor-in):\s*/i, '').trim())
     .filter(Boolean)
-  return list.length ? listFormat.format(list) : ''
+  return list.length ? new Intl.ListFormat(getLocale(), { style: 'long', type: 'conjunction' }).format(list) : ''
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -69,7 +68,7 @@ export interface NormalizedMetadata {
 export function normalizeMetadata(meta: BookMetadata | undefined, fileName: string): NormalizedMetadata {
   const lang = meta?.language
   return {
-    title: formatLangMap(meta?.title).trim() || titleFromFileName(fileName) || 'Sin título',
+    title: formatLangMap(meta?.title).trim() || titleFromFileName(fileName) || getT().common.untitled,
     author: formatContributors(meta?.author),
     language: (Array.isArray(lang) ? lang[0] : lang) || null,
     publisher: formatContributors(meta?.publisher) || null,

@@ -2,6 +2,7 @@ import { ArrowDownUp, BookPlus, Check, LayoutGrid, List } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
+import { useT } from '../i18n'
 import { useLibrary } from '../stores/library'
 import { useSettings, type LibrarySort } from '../stores/settings'
 import { useUi } from '../stores/ui'
@@ -9,59 +10,43 @@ import { BookCard } from './BookCard'
 import { BookList } from './BookList'
 import { ContinueReading } from './ContinueReading'
 import { pickAndImport } from './importBooks'
-import { collectionIdOf, continueReading, filterBooks, parseShelf, SHELF_TITLES, sortBooks, type Shelf } from './shelves'
+import { collectionIdOf, continueReading, filterBooks, parseShelf, sortBooks, type Shelf } from './shelves'
 
-const SORT_LABELS: Record<LibrarySort, string> = {
-  recent: 'Recientes',
-  title: 'Título',
-  author: 'Autor',
-  added: 'Fecha de añadido',
-}
-
-const EMPTY: Record<string, { title: string; text: string }> = {
-  all: {
-    title: 'Tu biblioteca está vacía',
-    text: 'Arrastra aquí tus libros EPUB o pulsa «Añadir libros». ReadIt guarda una copia, así que puedes borrar el original.',
-  },
-  reading: { title: 'No estás leyendo nada', text: 'Los libros que abras aparecerán aquí hasta que los termines.' },
-  want: { title: 'Nada en «Quiero leer»', text: 'Usa el menú de un libro para guardarlo para más adelante.' },
-  finished: { title: 'Aún no has terminado ningún libro', text: 'Cuando llegues al final de un libro podrás marcarlo como terminado.' },
-  collection: { title: 'Colección vacía', text: 'Arrastra libros hasta esta colección en la barra lateral, o usa «Añadir a colección».' },
-  search: { title: 'Sin resultados', text: 'Ningún libro coincide con tu búsqueda.' },
-}
+const SORTS: LibrarySort[] = ['recent', 'title', 'author', 'added']
 
 function Toolbar() {
   const { librarySort, libraryView, set } = useSettings()
+  const t = useT()
   return (
     <div className="flex items-center gap-1.5">
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
           <button className="btn border-transparent bg-transparent text-muted hover:text-fg">
-            <ArrowDownUp size={14} /> {SORT_LABELS[librarySort]}
+            <ArrowDownUp size={14} /> {t.library.sort[librarySort]}
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu" align="end">
-            <DropdownMenu.Label className="menu-label">Ordenar por</DropdownMenu.Label>
-            {(Object.keys(SORT_LABELS) as LibrarySort[]).map((s) => (
+            <DropdownMenu.Label className="menu-label">{t.library.sortBy}</DropdownMenu.Label>
+            {SORTS.map((s) => (
               <DropdownMenu.Item key={s} className="menu-item" onSelect={() => set('librarySort', s)}>
                 <Check size={15} className={s === librarySort ? 'text-accent-text' : 'invisible'} />
-                {SORT_LABELS[s]}
+                {t.library.sort[s]}
               </DropdownMenu.Item>
             ))}
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
       <div className="segmented w-[72px]">
-        <button data-active={libraryView === 'grid'} aria-label="Cuadrícula" onClick={() => set('libraryView', 'grid')}>
+        <button data-active={libraryView === 'grid'} aria-label={t.library.grid} onClick={() => set('libraryView', 'grid')}>
           <LayoutGrid size={14} />
         </button>
-        <button data-active={libraryView === 'list'} aria-label="Lista" onClick={() => set('libraryView', 'list')}>
+        <button data-active={libraryView === 'list'} aria-label={t.library.list} onClick={() => set('libraryView', 'list')}>
           <List size={14} />
         </button>
       </div>
       <button className="btn-accent ml-2" onClick={() => void pickAndImport()}>
-        <BookPlus size={15} /> Añadir libros
+        <BookPlus size={15} /> {t.library.addBooks}
       </button>
     </div>
   )
@@ -73,10 +58,11 @@ export function LibraryView() {
   const { books, collections, membership } = useLibrary()
   const { librarySort, libraryView } = useSettings()
   const query = useUi((s) => s.librarySearch)
+  const t = useT()
 
   const collectionId = collectionIdOf(shelf)
   const collection = collections.find((c) => c.id === collectionId)
-  const title = collectionId ? (collection?.name ?? 'Colección') : SHELF_TITLES[shelf as keyof typeof SHELF_TITLES]
+  const title = collectionId ? (collection?.name ?? t.shelves.collection) : t.shelves[shelf as 'all' | 'reading' | 'want' | 'finished']
 
   const visible = useMemo(
     () => sortBooks(filterBooks(books, { shelf, query, membership }), librarySort),
@@ -84,7 +70,7 @@ export function LibraryView() {
   )
   const recent = useMemo(() => (shelf === 'all' && !query ? continueReading(books) : []), [books, shelf, query])
 
-  const empty = query ? EMPTY.search : collectionId ? EMPTY.collection : EMPTY[shelf]
+  const empty = query ? t.library.empty.search : collectionId ? t.library.empty.collection : t.library.empty[shelf as 'all' | 'reading' | 'want' | 'finished']
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -92,8 +78,8 @@ export function LibraryView() {
         <div className="min-w-0">
           <h1 className="truncate font-display text-[28px] leading-tight font-semibold">{title}</h1>
           <p className="mt-0.5 text-[13px] text-muted">
-            {visible.length === 1 ? '1 libro' : `${visible.length} libros`}
-            {query && ` · búsqueda «${query}»`}
+            {t.common.books(visible.length)}
+            {query && t.library.searchSuffix(query)}
           </p>
         </div>
         <Toolbar />
@@ -108,13 +94,13 @@ export function LibraryView() {
             <p className="mt-2 text-[13px] leading-relaxed text-muted">{empty.text}</p>
             {shelf === 'all' && !query && (
               <button className="btn-accent mt-5" onClick={() => void pickAndImport()}>
-                <BookPlus size={15} /> Añadir libros
+                <BookPlus size={15} /> {t.library.addBooks}
               </button>
             )}
           </div>
         ) : libraryView === 'grid' ? (
           <>
-            {recent.length > 0 && <h2 className="mb-4 px-8 font-display text-[18px] font-semibold">Biblioteca</h2>}
+            {recent.length > 0 && <h2 className="mb-4 px-8 font-display text-[18px] font-semibold">{t.common.library}</h2>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-x-7 gap-y-8 px-8 pb-10">
               {visible.map((book) => (
                 <BookCard key={book.id} book={book} shelf={shelf} />

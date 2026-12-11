@@ -80,7 +80,7 @@
           "epub"
         ],
         "name": "EPUB",
-        "description": "Libro electrónico EPUB",
+        "description": "EPUB ebook",
         "mimeType": "application/epub+zip",
         "role": "Viewer"
       },
@@ -92,7 +92,7 @@
           "cbz"
         ],
         "name": "Ebook",
-        "description": "Libro electrónico",
+        "description": "Ebook",
         "role": "Viewer"
       }
     ],
@@ -101,11 +101,16 @@
         "type": "downloadBootstrapper"
       },
       "wix": {
-        "language": "es-ES"
+        "language": "en-US"
       },
       "nsis": {
         "languages": [
-          "Spanish"
+          "English",
+          "Spanish",
+          "German",
+          "French",
+          "Italian",
+          "Portuguese"
         ],
         "displayLanguageSelector": false,
         "installMode": "currentUser"

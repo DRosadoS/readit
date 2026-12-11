@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { formatContributors, formatLangMap, normalizeMetadata, stripHtml, titleFromFileName } from './metadata'
+import { setLocale } from '../i18n'
+
+// Estos casos usan la app en español; el inglés (idioma por defecto) se prueba aparte
+beforeAll(() => setLocale('es'))
+afterAll(() => setLocale('en'))
 
 describe('autores de Wikisource', () => {
   it('quita el prefijo «Autor:»', () => {
@@ -9,7 +14,7 @@ describe('autores de Wikisource', () => {
 })
 
 describe('formatLangMap', () => {
-  it('acepta strings y mapas de idioma (prefiere español)', () => {
+  it('acepta strings y mapas de idioma (prefiere el idioma de la app)', () => {
     expect(formatLangMap('Hola')).toBe('Hola')
     expect(formatLangMap({ en: 'Hello', es: 'Hola' })).toBe('Hola')
     expect(formatLangMap({ fr: 'Bonjour' })).toBe('Bonjour')
@@ -18,8 +23,14 @@ describe('formatLangMap', () => {
 })
 
 describe('formatContributors', () => {
-  it('une varios autores con la conjunción española', () => {
+  it('une varios autores con la conjunción del idioma de la app', () => {
     expect(formatContributors(['Ana', { name: 'Luis' }, { name: { es: 'Eva' } }])).toBe('Ana, Luis y Eva')
+    setLocale('en')
+    try {
+      expect(formatContributors(['Ana', { name: 'Luis' }, { name: { en: 'Eva' } }])).toBe('Ana, Luis, and Eva')
+    } finally {
+      setLocale('es')
+    }
   })
   it('ignora entradas vacías', () => {
     expect(formatContributors([' ', { name: '' }, 'Cervantes'])).toBe('Cervantes')

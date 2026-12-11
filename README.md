@@ -10,8 +10,9 @@ Construido con **Tauri 2 + React + TypeScript** y **[foliate-js](https://github.
 - Búsqueda en el libro con resultados por capítulo; notas al pie en ventana emergente.
 - Colecciones (arrastra libros a la barra lateral), estantes Leyendo / Quiero leer / Terminados.
 - Catálogo para buscar y descargar libros gratuitos y legales: Project Gutenberg, Wikisource y cualquier catálogo OPDS que añadas (Calibre, Kavita, bibliotecas…). La red se hace en Rust (`src-tauri/src/net.rs`), sin abrir la CSP del WebView.
-- Discord Rich Presence: muestra en tu perfil el libro que lees y tu progreso (o solo «Leyendo un libro»). Se puede desactivar en el menú de la barra de título. El Application ID está en `src-tauri/src/discord.rs`.
+- Discord Rich Presence: muestra en tu perfil el libro que lees y tu progreso (o solo «Leyendo un libro»). Se puede desactivar en Ajustes. El Application ID está en `src-tauri/src/discord.rs`.
 - Estadísticas: meta diaria, rachas, minutos por día y tiempo por libro.
+- Interfaz en inglés (por defecto), español, alemán, francés, italiano y portugués. El idioma se cambia en **Ajustes**, junto con el tema, la meta diaria, Discord y las actualizaciones.
 - «Abrir con ReadIt» para archivos .epub (asociación de archivos del instalador).
 
 ## Requisitos
@@ -36,6 +37,17 @@ npm run typecheck             # comprobación de tipos
 cd src-tauri && cargo test    # tests de Rust
 npm run tauri build           # instalador MSI y NSIS en src-tauri/target/release/bundle/
 ```
+
+## Idiomas
+
+Los textos de la interfaz están en `src/i18n/`: `en.ts` es la referencia (inglés, idioma por defecto) y cada
+idioma tiene su archivo con las mismas claves (TypeScript avisa si falta alguna). Para añadir un idioma:
+
+1. Copia `src/i18n/en.ts` como `src/i18n/xx.ts` (código ISO del idioma) y traduce los textos.
+2. Regístralo en `LOCALES` y `MESSAGES` de `src/i18n/index.ts`.
+
+Los errores de Rust se devuelven como códigos (`ERR:codigo` o `ERR:codigo:detalle`) y se traducen en la interfaz
+con `errors` de cada idioma.
 
 ## Publicar una actualización
 
