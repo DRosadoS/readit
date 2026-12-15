@@ -24,6 +24,20 @@ export const formatPercent = (fraction: number) =>
   percent().format(Math.floor(Math.max(0, Math.min(1, fraction)) * 100 + 1e-9) / 100)
 
 export const formatDate = (ms: number) => dateFmt().format(ms)
+
+const sizeFmt = localized((l) => new Intl.NumberFormat(l, { maximumFractionDigits: 1 }))
+
+/** 1536 → "1.5 KB", 250 000 000 → "238.4 MB" (binary units, like Windows shows them). */
+export function formatSize(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let value = Math.max(0, bytes)
+  let unit = 0
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024
+    unit++
+  }
+  return `${sizeFmt().format(value)} ${units[unit]}`
+}
 export const formatShortDate = (date: Date | number) => shortDate().format(date)
 
 /** Fecha con día de la semana («Mon, Dec 8»), en el idioma actual. */

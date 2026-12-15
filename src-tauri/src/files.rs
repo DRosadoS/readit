@@ -18,6 +18,7 @@ const SUPPORTED: &[&str] = &["epub", "mobi", "azw3", "azw", "fb2", "fbz", "cbz"]
 #[serde(rename_all = "camelCase")]
 pub struct ImportedFile {
     hash: String,
+    /// Relative to the app data directory: `library/<hash>.<format>`.
     path: String,
     format: String,
     file_name: String,
@@ -33,7 +34,7 @@ pub fn detect_format(file_name: &str) -> Option<&'static str> {
     SUPPORTED.iter().copied().find(|s| *s == ext)
 }
 
-fn app_data(app: &AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn app_data(app: &AppHandle) -> Result<PathBuf, String> {
     app.path().app_data_dir().map_err(|e| e.to_string())
 }
 
@@ -45,6 +46,29 @@ fn data_subdir(app: &AppHandle, sub: &str) -> Result<PathBuf, String> {
 
 pub(crate) fn library_dir(app: &AppHandle) -> Result<PathBuf, String> {
     data_subdir(app, "library")
+}
+
+/// Folders of the app data directory that hold the user's files.
+pub(crate) const LIBRARY_DIRS: [&str; 2] = ["library", "covers"];
+
+/// Splits `library/<file>` or `covers/<file>` into its two parts. These relative paths are what the
+/// database stores (the app data directory differs between computers). Anything else is refused:
+/// `..`, absolute paths, nested folders, hidden files…
+pub(crate) fn split_library_path(rel: &str) -> Option<(&str, &str)> {
+    let (dir, file) = rel.split_once('/')?;
+    let valid_file = !file.is_empty()
+        && !file.starts_with('.')
+        && !file.ends_with(".part")
+        && file
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'));
+    (LIBRARY_DIRS.contains(&dir) && valid_file).then_some((dir, file))
+}
+
+/// Absolute location of a library file from its relative path.
+pub(crate) fn library_file(root: &Path, rel: &str) -> Result<PathBuf, String> {
+    let (dir, file) = split_library_path(rel).ok_or_else(|| format!("ERR:outside_library:{rel}"))?;
+    Ok(root.join(dir).join(file))
 }
 
 /// Mueve a la biblioteca un libro ya descargado en `tmp` (ver net::download_book).
@@ -91,8 +115,8 @@ fn store(
         fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
     }
     Ok(ImportedFile {
+        path: format!("library/{hash}.{format}"),
         hash,
-        path: dest.to_string_lossy().into_owned(),
         format: format.into(),
         file_name,
     })
@@ -153,7 +177,8 @@ pub async fn import_book_bytes(
     store(&app, hash, format, file_name, |dest| fs::write(dest, data))
 }
 
-/// Guarda la portada (JPEG ya redimensionado en el frontend) como `covers/{id}.jpg`.
+/// Guarda la portada (JPEG ya redimensionado en el frontend) como `covers/{id}.jpg`
+/// y devuelve esa ruta relativa.
 #[tauri::command]
 pub async fn save_cover(app: AppHandle, request: Request<'_>) -> Result<String, String> {
     let data = raw_body(&request)?;
@@ -163,20 +188,21 @@ pub async fn save_cover(app: AppHandle, request: Request<'_>) -> Result<String, 
     }
     let dest = data_subdir(&app, "covers")?.join(format!("{id}.jpg"));
     fs::write(&dest, data).map_err(|e| e.to_string())?;
-    Ok(dest.to_string_lossy().into_owned())
+    Ok(format!("covers/{id}.jpg"))
 }
 
-/// Borra archivos de la biblioteca. Solo acepta rutas dentro de la carpeta de datos.
+/// Borra archivos de la biblioteca a partir de sus rutas relativas (`library/…`, `covers/…`).
 #[tauri::command]
 pub async fn delete_book_files(app: AppHandle, paths: Vec<String>) -> Result<(), String> {
-    let root = fs::canonicalize(app_data(&app)?).map_err(|e| e.to_string())?;
-    for p in paths {
-        // Si ya no existe, no hay nada que borrar
-        let Ok(path) = fs::canonicalize(&p) else { continue };
-        if !path.starts_with(&root) {
-            return Err(format!("ERR:outside_library:{p}"));
+    let root = app_data(&app)?;
+    for rel in paths {
+        let path = library_file(&root, &rel)?;
+        match fs::remove_file(&path) {
+            Ok(()) => {}
+            // Si ya no existe, no hay nada que borrar
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.to_string()),
         }
-        fs::remove_file(&path).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
@@ -204,7 +230,38 @@ pub async fn export_text(
 
 #[cfg(test)]
 mod tests {
-    use super::detect_format;
+    use super::{detect_format, library_file, split_library_path};
+    use std::path::Path;
+
+    #[test]
+    fn only_library_and_cover_files_are_accepted() {
+        assert_eq!(split_library_path("library/ab12.epub"), Some(("library", "ab12.epub")));
+        assert_eq!(split_library_path("covers/3f2a-9c.jpg"), Some(("covers", "3f2a-9c.jpg")));
+        for bad in [
+            "../evil.epub",
+            "library/../evil",
+            "library/sub/x.epub",
+            "library\\x.epub",
+            "/library/x.epub",
+            "C:/x.epub",
+            "C:\\Users\\me\\library\\x.epub",
+            "library/",
+            "library/.hidden",
+            "library/x.epub.part",
+            "other/x.epub",
+            "data.json",
+            "x.epub",
+        ] {
+            assert_eq!(split_library_path(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn resolves_relative_paths_inside_the_data_directory() {
+        let root = Path::new("data");
+        assert_eq!(library_file(root, "library/a.epub").unwrap(), root.join("library").join("a.epub"));
+        assert_eq!(library_file(root, "../a.epub"), Err("ERR:outside_library:../a.epub".to_string()));
+    }
 
     #[test]
     fn detects_supported_formats() {

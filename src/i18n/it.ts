@@ -82,6 +82,27 @@ export const it: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Backup',
+    intro: 'Un backup è un unico file con i tuoi libri, le copertine, le evidenziazioni, le note, le raccolte, le statistiche di lettura e le impostazioni. Conserva una copia su una chiavetta USB o nel cloud.',
+    createLabel: 'Fai il backup della tua libreria',
+    create: 'Crea backup…',
+    lastBackup: (date: string) => `Ultimo backup: ${date}`,
+    neverBackedUp: 'Non hai ancora fatto nessun backup.',
+    restoreLabel: 'Ripristina un backup',
+    restoreHint: 'Aggiunge ciò che manca da un file di backup. Niente di ciò che hai già viene eliminato o sostituito.',
+    restore: 'Ripristina…',
+    creating: 'Creazione del backup…',
+    restoring: 'Ripristino in corso…',
+    saved: 'Backup salvato.',
+    savedWithMissing: (n: number) => `Backup salvato, ma alcuni file di libri mancavano sul disco e non sono stati inclusi (${n}).`,
+    restoreTitle: 'Ripristinare questo backup?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Creato il ${date} con ReadIt ${version} · Libri: ${books} · Evidenziazioni e segnalibri: ${notes} · Raccolte: ${collections} · Dimensione: ${size}. Viene aggiunto solo ciò che manca: niente di ciò che hai già viene eliminato o sostituito. Anche le tue impostazioni vengono ripristinate.`,
+    restoreConfirm: 'Ripristina',
+    restored: (n: number) => `Backup ripristinato. Libri aggiunti: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Cerca titolo o autore',
     discover: 'Scopri',
@@ -90,6 +111,7 @@ export const it: Messages = {
     collections: 'Raccolte',
     newCollection: 'Nuova raccolta',
     collectionsEmpty: 'Crea raccolte e trascinaci dentro i libri per organizzarli.',
+    notes: 'Note',
     stats: 'Statistiche',
     settings: 'Impostazioni',
     goalTitle: (minutes, goal) => `Oggi: ${minutes} di ${goal} min`,
@@ -367,6 +389,29 @@ export const it: Messages = {
     highlightsAndNotes: 'Evidenziazioni e note',
   },
 
+  notes: {
+    title: 'Note',
+    subtitle: 'Tutte le evidenziazioni, le note e i segnalibri di tutti i tuoi libri',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Evidenziazioni: ${highlights} · Note: ${notes} · Segnalibri: ${bookmarks}`,
+    export: 'Esporta in Markdown',
+    exportTitle: 'Le mie note di ReadIt',
+    fileName: 'ReadIt - tutte le note.md',
+    searchPlaceholder: 'Cerca nelle tue note',
+    kinds: { all: 'Tutto', highlight: 'Evidenziazioni', note: 'Con nota', bookmark: 'Segnalibri' },
+    color: 'Colore',
+    allBooks: 'Tutti i libri',
+    clearFilters: 'Rimuovi i filtri',
+    noResults: 'Nessuna nota corrisponde a questi filtri.',
+    emptyTitle: 'Ancora nessuna nota',
+    emptyHint: 'Evidenzia il testo, aggiungi note o segnalibri mentre leggi: li troverai tutti qui.',
+    copy: 'Copia il testo',
+    copied: 'Copiato',
+    deleteHighlight: 'Eliminare questa evidenziazione?',
+    deleteBookmark: 'Eliminare questo segnalibro?',
+    deleteMessage: 'Sparirà anche dal libro.',
+  },
+
   catalog: {
     title: 'Catalogo',
     subtitle: 'Libri gratuiti e legali da scaricare nella tua libreria',
@@ -415,6 +460,7 @@ export const it: Messages = {
   discord: {
     catalog: 'Cerca libri nel catalogo',
     stats: 'Guarda le sue statistiche',
+    notes: 'Guarda le sue note',
     library: 'Nella libreria',
     percentRead: (percent) => `${percent} letto`,
     readingABook: 'Sta leggendo un libro',
@@ -440,5 +486,7 @@ export const it: Messages = {
     invalid_book_id: 'Identificativo del libro non valido',
     outside_library: 'Percorso fuori dalla libreria: {0}',
     file_read: 'Impossibile leggere il file del libro ({0})',
+    invalid_backup: 'Questo file non è un backup di ReadIt valido',
+    backup_newer: 'Questo backup è stato creato con una versione più recente di ReadIt. Aggiorna l\'app per ripristinarlo.',
   },
 }

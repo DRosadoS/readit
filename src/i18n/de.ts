@@ -82,6 +82,27 @@ export const de: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Datensicherung',
+    intro: 'Eine Sicherung ist eine einzelne Datei mit deinen Büchern, Covern, Markierungen, Notizen, Sammlungen, Lesestatistiken und Einstellungen. Bewahre eine Kopie auf einem USB-Stick oder in der Cloud auf.',
+    createLabel: 'Bibliothek sichern',
+    create: 'Sicherung erstellen…',
+    lastBackup: (date: string) => `Letzte Sicherung: ${date}`,
+    neverBackedUp: 'Du hast noch keine Sicherung erstellt.',
+    restoreLabel: 'Sicherung wiederherstellen',
+    restoreHint: 'Ergänzt, was aus einer Sicherungsdatei fehlt. Nichts von dem, was du schon hast, wird gelöscht oder ersetzt.',
+    restore: 'Wiederherstellen…',
+    creating: 'Sicherung wird erstellt…',
+    restoring: 'Wird wiederhergestellt…',
+    saved: 'Sicherung gespeichert.',
+    savedWithMissing: (n: number) => `Sicherung gespeichert, aber einige Buchdateien fehlten auf dem Datenträger und sind nicht enthalten (${n}).`,
+    restoreTitle: 'Diese Sicherung wiederherstellen?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Erstellt am ${date} mit ReadIt ${version} · Bücher: ${books} · Markierungen und Lesezeichen: ${notes} · Sammlungen: ${collections} · Größe: ${size}. Es wird nur ergänzt, was fehlt: Nichts von dem, was du schon hast, wird gelöscht oder ersetzt. Deine Einstellungen werden ebenfalls wiederhergestellt.`,
+    restoreConfirm: 'Wiederherstellen',
+    restored: (n: number) => `Sicherung wiederhergestellt. Hinzugefügte Bücher: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Titel oder Autor suchen',
     discover: 'Entdecken',
@@ -90,6 +111,7 @@ export const de: Messages = {
     collections: 'Sammlungen',
     newCollection: 'Neue Sammlung',
     collectionsEmpty: 'Erstelle Sammlungen und ziehe Bücher hinein, um sie zu ordnen.',
+    notes: 'Notizen',
     stats: 'Statistik',
     settings: 'Einstellungen',
     goalTitle: (minutes, goal) => `Heute: ${minutes} von ${goal} Min.`,
@@ -367,6 +389,29 @@ export const de: Messages = {
     highlightsAndNotes: 'Markierungen und Notizen',
   },
 
+  notes: {
+    title: 'Notizen',
+    subtitle: 'Alle Markierungen, Notizen und Lesezeichen aus all deinen Büchern',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Markierungen: ${highlights} · Notizen: ${notes} · Lesezeichen: ${bookmarks}`,
+    export: 'Als Markdown exportieren',
+    exportTitle: 'Meine ReadIt-Notizen',
+    fileName: 'ReadIt - alle Notizen.md',
+    searchPlaceholder: 'In Notizen suchen',
+    kinds: { all: 'Alle', highlight: 'Markierungen', note: 'Mit Notiz', bookmark: 'Lesezeichen' },
+    color: 'Farbe',
+    allBooks: 'Alle Bücher',
+    clearFilters: 'Filter zurücksetzen',
+    noResults: 'Keine Notiz passt zu diesen Filtern.',
+    emptyTitle: 'Noch keine Notizen',
+    emptyHint: 'Markiere Text, schreibe Notizen oder setze Lesezeichen beim Lesen – alles sammelt sich hier.',
+    copy: 'Text kopieren',
+    copied: 'Kopiert',
+    deleteHighlight: 'Diese Markierung löschen?',
+    deleteBookmark: 'Dieses Lesezeichen löschen?',
+    deleteMessage: 'Sie verschwindet auch aus dem Buch.',
+  },
+
   catalog: {
     title: 'Katalog',
     subtitle: 'Kostenlose und legale Bücher zum Herunterladen in deine Bibliothek',
@@ -415,6 +460,7 @@ export const de: Messages = {
   discord: {
     catalog: 'Stöbert im Katalog',
     stats: 'Sieht sich die Statistik an',
+    notes: 'Sieht sich die Notizen an',
     library: 'In der Bibliothek',
     percentRead: (percent) => `${percent} gelesen`,
     readingABook: 'Liest ein Buch',
@@ -440,5 +486,7 @@ export const de: Messages = {
     invalid_book_id: 'Ungültige Buchkennung',
     outside_library: 'Pfad außerhalb der Bibliothek: {0}',
     file_read: 'Die Buchdatei konnte nicht gelesen werden ({0})',
+    invalid_backup: 'Diese Datei ist keine gültige ReadIt-Sicherung',
+    backup_newer: 'Diese Sicherung wurde mit einer neueren Version von ReadIt erstellt. Aktualisiere die App, um sie wiederherzustellen.',
   },
 }

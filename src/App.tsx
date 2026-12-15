@@ -10,12 +10,14 @@ import { LibraryView } from './library/LibraryView'
 import { errorMessage } from './lib/format'
 import { ReaderView } from './reader/ReaderView'
 import { StatsView } from './stats/StatsView'
+import { NotesView } from './notes/NotesView'
 import { CatalogView } from './catalog/CatalogView'
 import { SettingsView } from './settings/SettingsView'
 import { useT } from './i18n'
 import { useLibrary } from './stores/library'
 import { useSettings } from './stores/settings'
 import { applyAppTheme } from './lib/appTheme'
+import { initPaths } from './lib/paths'
 import { startUpdateChecks } from './stores/update'
 
 const router = createHashRouter([
@@ -28,6 +30,7 @@ const router = createHashRouter([
         children: [
           { index: true, element: <LibraryView /> },
           { path: 'stats', element: <StatsView /> },
+          { path: 'notes', element: <NotesView /> },
           { path: 'catalog', element: <CatalogView /> },
           { path: 'settings', element: <SettingsView /> },
         ],
@@ -55,7 +58,7 @@ export function App() {
   }, [ready, error])
 
   useEffect(() => {
-    Promise.all([useSettings.getState().load(), useLibrary.getState().load()])
+    Promise.all([initPaths(), useSettings.getState().load(), useLibrary.getState().load()])
       .then(() => setReady(true))
       .catch((e) => setError(errorMessage(e)))
   }, [])

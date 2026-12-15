@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, BookOpen, CircleCheck, Compass, Folder, Library, Pencil, Plus, Search, Settings, Trash2, X } from 'lucide-react'
+import { BarChart3, BookMarked, BookOpen, CircleCheck, Compass, Folder, Library, Pencil, Plus, Search, Settings, StickyNote, Trash2, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ContextMenu } from 'radix-ui'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -233,6 +233,7 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-2 border-t border-line px-3 pt-2">
+        <NavItem to="/notes" icon={StickyNote} label={t.sidebar.notes} active={location.pathname === '/notes'} />
         <NavItem to="/stats" icon={BarChart3} label={t.sidebar.stats} active={location.pathname === '/stats'}>
           <GoalPill />
         </NavItem>

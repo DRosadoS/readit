@@ -82,6 +82,27 @@ export const es: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Copia de seguridad',
+    intro: 'Una copia de seguridad es un único archivo con tus libros, portadas, subrayados, notas, colecciones, estadísticas de lectura y ajustes. Guarda una copia en una memoria USB o en la nube.',
+    createLabel: 'Haz una copia de tu biblioteca',
+    create: 'Crear copia…',
+    lastBackup: (date: string) => `Última copia: ${date}`,
+    neverBackedUp: 'Todavía no has hecho ninguna copia.',
+    restoreLabel: 'Restaurar una copia',
+    restoreHint: 'Añade lo que falte a partir de un archivo de copia. No se borra ni se reemplaza nada de lo que ya tienes.',
+    restore: 'Restaurar…',
+    creating: 'Creando la copia…',
+    restoring: 'Restaurando…',
+    saved: 'Copia guardada.',
+    savedWithMissing: (n: number) => `Copia guardada, pero faltaban archivos de libros en el disco y no se han incluido (${n}).`,
+    restoreTitle: '¿Restaurar esta copia?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Hecha el ${date} con ReadIt ${version} · Libros: ${books} · Subrayados y marcadores: ${notes} · Colecciones: ${collections} · Tamaño: ${size}. Solo se añade lo que falta: no se borra ni se reemplaza nada de lo que ya tienes. Tus ajustes también se restauran.`,
+    restoreConfirm: 'Restaurar',
+    restored: (n: number) => `Copia restaurada. Libros añadidos: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Buscar título o autor',
     discover: 'Descubrir',
@@ -90,6 +111,7 @@ export const es: Messages = {
     collections: 'Colecciones',
     newCollection: 'Nueva colección',
     collectionsEmpty: 'Crea colecciones y arrastra libros a ellas para organizarlos.',
+    notes: 'Notas',
     stats: 'Estadísticas',
     settings: 'Ajustes',
     goalTitle: (minutes, goal) => `Hoy: ${minutes} de ${goal} min`,
@@ -367,6 +389,29 @@ export const es: Messages = {
     highlightsAndNotes: 'Subrayados y notas',
   },
 
+  notes: {
+    title: 'Notas',
+    subtitle: 'Todos los subrayados, notas y marcadores de todos tus libros',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Subrayados: ${highlights} · Notas: ${notes} · Marcadores: ${bookmarks}`,
+    export: 'Exportar a Markdown',
+    exportTitle: 'Mis notas de ReadIt',
+    fileName: 'ReadIt - todas las notas.md',
+    searchPlaceholder: 'Buscar en tus notas',
+    kinds: { all: 'Todo', highlight: 'Subrayados', note: 'Con nota', bookmark: 'Marcadores' },
+    color: 'Color',
+    allBooks: 'Todos los libros',
+    clearFilters: 'Quitar filtros',
+    noResults: 'Ninguna nota coincide con estos filtros.',
+    emptyTitle: 'Todavía no hay notas',
+    emptyHint: 'Subraya texto, añade notas o marca páginas mientras lees y aparecerán todos aquí.',
+    copy: 'Copiar texto',
+    copied: 'Copiado',
+    deleteHighlight: '¿Eliminar este subrayado?',
+    deleteBookmark: '¿Eliminar este marcador?',
+    deleteMessage: 'También desaparecerá del libro.',
+  },
+
   catalog: {
     title: 'Catálogo',
     subtitle: 'Libros gratuitos y legales para descargar en tu biblioteca',
@@ -415,6 +460,7 @@ export const es: Messages = {
   discord: {
     catalog: 'Buscando libros en el catálogo',
     stats: 'Mirando sus estadísticas',
+    notes: 'Mirando sus notas',
     library: 'En la biblioteca',
     percentRead: (percent) => `${percent} leído`,
     readingABook: 'Leyendo un libro',
@@ -440,5 +486,7 @@ export const es: Messages = {
     invalid_book_id: 'Identificador de libro no válido',
     outside_library: 'Ruta fuera de la biblioteca: {0}',
     file_read: 'No se pudo leer el archivo del libro ({0})',
+    invalid_backup: 'Este archivo no es una copia de seguridad de ReadIt válida',
+    backup_newer: 'Esta copia se hizo con una versión más nueva de ReadIt. Actualiza la aplicación para restaurarla.',
   },
 }
