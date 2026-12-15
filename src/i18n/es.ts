@@ -111,6 +111,7 @@ export const es: Messages = {
     collections: 'Colecciones',
     newCollection: 'Nueva colección',
     collectionsEmpty: 'Crea colecciones y arrastra libros a ellas para organizarlos.',
+    notes: 'Notas',
     stats: 'Estadísticas',
     settings: 'Ajustes',
     goalTitle: (minutes, goal) => `Hoy: ${minutes} de ${goal} min`,
@@ -352,6 +353,29 @@ export const es: Messages = {
     highlightsAndNotes: 'Subrayados y notas',
   },
 
+  notes: {
+    title: 'Notas',
+    subtitle: 'Todos los subrayados, notas y marcadores de todos tus libros',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Subrayados: ${highlights} · Notas: ${notes} · Marcadores: ${bookmarks}`,
+    export: 'Exportar a Markdown',
+    exportTitle: 'Mis notas de ReadIt',
+    fileName: 'ReadIt - todas las notas.md',
+    searchPlaceholder: 'Buscar en tus notas',
+    kinds: { all: 'Todo', highlight: 'Subrayados', note: 'Con nota', bookmark: 'Marcadores' },
+    color: 'Color',
+    allBooks: 'Todos los libros',
+    clearFilters: 'Quitar filtros',
+    noResults: 'Ninguna nota coincide con estos filtros.',
+    emptyTitle: 'Todavía no hay notas',
+    emptyHint: 'Subraya texto, añade notas o marca páginas mientras lees y aparecerán todos aquí.',
+    copy: 'Copiar texto',
+    copied: 'Copiado',
+    deleteHighlight: '¿Eliminar este subrayado?',
+    deleteBookmark: '¿Eliminar este marcador?',
+    deleteMessage: 'También desaparecerá del libro.',
+  },
+
   catalog: {
     title: 'Catálogo',
     subtitle: 'Libros gratuitos y legales para descargar en tu biblioteca',
@@ -400,6 +424,7 @@ export const es: Messages = {
   discord: {
     catalog: 'Buscando libros en el catálogo',
     stats: 'Mirando sus estadísticas',
+    notes: 'Mirando sus notas',
     library: 'En la biblioteca',
     percentRead: (percent) => `${percent} leído`,
     readingABook: 'Leyendo un libro',

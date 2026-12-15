@@ -1,5 +1,4 @@
 import { invoke } from '@tauri-apps/api/core'
-import { compare } from 'foliate-js/epubcfi.js'
 import { Bookmark, Download, MessageSquareText, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Annotation } from '../db/types'
@@ -7,16 +6,9 @@ import { getT, useT } from '../i18n'
 import { errorMessage, formatShortDate } from '../lib/format'
 import { toast } from '../stores/toasts'
 import { annotationsToMarkdown } from './annotationsExport'
+import { byPosition } from './annotationOrder'
 import { SidePanel } from './SidePanel'
 import { HIGHLIGHT_COLORS } from './themes'
-
-const byPosition = (a: Annotation, b: Annotation) => {
-  try {
-    return compare(a.cfi, b.cfi)
-  } catch {
-    return a.created_at - b.created_at
-  }
-}
 
 export function AnnotationsPanel({
   book,

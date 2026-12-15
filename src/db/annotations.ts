@@ -32,3 +32,6 @@ export async function updateAnnotation(
 }
 
 export const deleteAnnotation = (id: string) => execute('DELETE FROM annotations WHERE id = $1', [id])
+
+/** Every highlight, note and bookmark of every book. */
+export const listAllAnnotations = () => select<Annotation>('SELECT * FROM annotations ORDER BY created_at')

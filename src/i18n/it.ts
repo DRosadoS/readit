@@ -111,6 +111,7 @@ export const it: Messages = {
     collections: 'Raccolte',
     newCollection: 'Nuova raccolta',
     collectionsEmpty: 'Crea raccolte e trascinaci dentro i libri per organizzarli.',
+    notes: 'Note',
     stats: 'Statistiche',
     settings: 'Impostazioni',
     goalTitle: (minutes, goal) => `Oggi: ${minutes} di ${goal} min`,
@@ -352,6 +353,29 @@ export const it: Messages = {
     highlightsAndNotes: 'Evidenziazioni e note',
   },
 
+  notes: {
+    title: 'Note',
+    subtitle: 'Tutte le evidenziazioni, le note e i segnalibri di tutti i tuoi libri',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Evidenziazioni: ${highlights} · Note: ${notes} · Segnalibri: ${bookmarks}`,
+    export: 'Esporta in Markdown',
+    exportTitle: 'Le mie note di ReadIt',
+    fileName: 'ReadIt - tutte le note.md',
+    searchPlaceholder: 'Cerca nelle tue note',
+    kinds: { all: 'Tutto', highlight: 'Evidenziazioni', note: 'Con nota', bookmark: 'Segnalibri' },
+    color: 'Colore',
+    allBooks: 'Tutti i libri',
+    clearFilters: 'Rimuovi i filtri',
+    noResults: 'Nessuna nota corrisponde a questi filtri.',
+    emptyTitle: 'Ancora nessuna nota',
+    emptyHint: 'Evidenzia il testo, aggiungi note o segnalibri mentre leggi: li troverai tutti qui.',
+    copy: 'Copia il testo',
+    copied: 'Copiato',
+    deleteHighlight: 'Eliminare questa evidenziazione?',
+    deleteBookmark: 'Eliminare questo segnalibro?',
+    deleteMessage: 'Sparirà anche dal libro.',
+  },
+
   catalog: {
     title: 'Catalogo',
     subtitle: 'Libri gratuiti e legali da scaricare nella tua libreria',
@@ -400,6 +424,7 @@ export const it: Messages = {
   discord: {
     catalog: 'Cerca libri nel catalogo',
     stats: 'Guarda le sue statistiche',
+    notes: 'Guarda le sue note',
     library: 'Nella libreria',
     percentRead: (percent) => `${percent} letto`,
     readingABook: 'Sta leggendo un libro',

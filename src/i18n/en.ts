@@ -112,6 +112,7 @@ export const en = {
     collections: 'Collections',
     newCollection: 'New collection',
     collectionsEmpty: 'Create collections and drag books into them to organize them.',
+    notes: 'Notes',
     stats: 'Statistics',
     settings: 'Settings',
     goalTitle: (minutes: number, goal: number) => `Today: ${minutes} of ${goal} min`,
@@ -353,6 +354,29 @@ export const en = {
     highlightsAndNotes: 'Highlights and notes',
   },
 
+  notes: {
+    title: 'Notes',
+    subtitle: 'Every highlight, note and bookmark from all your books',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Highlights: ${highlights} · Notes: ${notes} · Bookmarks: ${bookmarks}`,
+    export: 'Export to Markdown',
+    exportTitle: 'My ReadIt notes',
+    fileName: 'ReadIt - all notes.md',
+    searchPlaceholder: 'Search your notes',
+    kinds: { all: 'All', highlight: 'Highlights', note: 'With notes', bookmark: 'Bookmarks' },
+    color: 'Color',
+    allBooks: 'All books',
+    clearFilters: 'Clear filters',
+    noResults: 'No notes match these filters.',
+    emptyTitle: 'No notes yet',
+    emptyHint: 'Highlight text, add notes or bookmark pages while you read, and they will all be gathered here.',
+    copy: 'Copy text',
+    copied: 'Copied',
+    deleteHighlight: 'Delete this highlight?',
+    deleteBookmark: 'Delete this bookmark?',
+    deleteMessage: 'It will also disappear from the book.',
+  },
+
   catalog: {
     title: 'Catalog',
     subtitle: 'Free and legal books to download to your library',
@@ -402,6 +426,7 @@ export const en = {
   discord: {
     catalog: 'Browsing the catalog',
     stats: 'Checking their statistics',
+    notes: 'Browsing their notes',
     library: 'In the library',
     percentRead: (percent: string) => `${percent} read`,
     readingABook: 'Reading a book',
