@@ -90,6 +90,7 @@ export const fr: Messages = {
     collections: 'Collections',
     newCollection: 'Nouvelle collection',
     collectionsEmpty: 'Créez des collections et faites-y glisser des livres pour les organiser.',
+    notes: 'Notes',
     stats: 'Statistiques',
     settings: 'Réglages',
     goalTitle: (minutes, goal) => `Aujourd'hui : ${minutes} sur ${goal} min`,
@@ -331,6 +332,29 @@ export const fr: Messages = {
     highlightsAndNotes: 'Surlignages et notes',
   },
 
+  notes: {
+    title: 'Notes',
+    subtitle: 'Tous les surlignages, notes et signets de tous vos livres',
+    summary: (highlights: number, notes: number, bookmarks: number) =>
+      `Surlignages: ${highlights} · Notes: ${notes} · Signets: ${bookmarks}`,
+    export: 'Exporter en Markdown',
+    exportTitle: 'Mes notes ReadIt',
+    fileName: 'ReadIt - toutes les notes.md',
+    searchPlaceholder: 'Rechercher dans vos notes',
+    kinds: { all: 'Tout', highlight: 'Surlignages', note: 'Avec note', bookmark: 'Signets' },
+    color: 'Couleur',
+    allBooks: 'Tous les livres',
+    clearFilters: 'Effacer les filtres',
+    noResults: 'Aucune note ne correspond à ces filtres.',
+    emptyTitle: 'Pas encore de notes',
+    emptyHint: 'Surlignez du texte, ajoutez des notes ou des signets pendant la lecture : tout sera réuni ici.',
+    copy: 'Copier le texte',
+    copied: 'Copié',
+    deleteHighlight: 'Supprimer ce surlignage ?',
+    deleteBookmark: 'Supprimer ce signet ?',
+    deleteMessage: 'Il disparaîtra aussi du livre.',
+  },
+
   catalog: {
     title: 'Catalogue',
     subtitle: 'Des livres gratuits et légaux à télécharger dans votre bibliothèque',
@@ -379,6 +403,7 @@ export const fr: Messages = {
   discord: {
     catalog: 'Parcourt le catalogue',
     stats: 'Consulte ses statistiques',
+    notes: 'Consulte ses notes',
     library: 'Dans la bibliothèque',
     percentRead: (percent) => `${percent} lu`,
     readingABook: 'Lit un livre',

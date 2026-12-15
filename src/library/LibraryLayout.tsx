@@ -20,7 +20,7 @@ export function LibraryLayout() {
   const t = useT()
   useDiscordActivity({
     kind: 'library',
-    section: pathname === '/catalog' ? 'catalog' : pathname === '/stats' ? 'stats' : 'library',
+    section: pathname === '/catalog' ? 'catalog' : pathname === '/stats' ? 'stats' : pathname === '/notes' ? 'notes' : 'library',
     books: bookCount,
   })
 

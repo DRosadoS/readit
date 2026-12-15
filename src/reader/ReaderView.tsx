@@ -3,7 +3,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import type { RelocateDetail, TocItem } from 'foliate-js/view.js'
 import { CircleCheck, LoaderCircle, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { promptDialog } from '../app/dialogs'
 import { WindowControls } from '../app/WindowControls'
 import { deleteAnnotation, insertAnnotation, listAnnotations, updateAnnotation } from '../db/annotations'
@@ -34,11 +34,13 @@ const PANEL_DOCK_WIDTH = 372 // ancho del panel lateral (360) + separación
 export function ReaderView() {
   const { bookId } = useParams()
   const book = useLibrary((s) => s.books.find((b) => b.id === bookId))
+  // The notes screen opens the book at a given position instead of where the reader left off
+  const startCfi = (useLocation().state as { cfi?: string } | null)?.cfi ?? null
   if (!book) return <Navigate to="/" replace />
-  return <Reader key={book.id} bookId={book.id} />
+  return <Reader key={book.id} bookId={book.id} startCfi={startCfi} />
 }
 
-function Reader({ bookId }: { bookId: string }) {
+function Reader({ bookId, startCfi }: { bookId: string; startCfi: string | null }) {
   const navigate = useNavigate()
   const book = useLibrary((s) => s.books.find((b) => b.id === bookId))!
   const patchBook = useLibrary((s) => s.patchBook)
@@ -363,7 +365,7 @@ function Reader({ bookId }: { bookId: string }) {
         setAnnotations(anns)
         setToc(ctrl.book?.toc ?? [])
         setFixedLayout(ctrl.view.isFixedLayout)
-        await ctrl.init(b.location_cfi)
+        await ctrl.init(startCfi ?? b.location_cfi)
         if (cancelled) return
         setPhase('ready')
         showChrome()

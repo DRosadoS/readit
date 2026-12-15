@@ -15,7 +15,7 @@ interface Presence {
 }
 
 export type Activity =
-  | { kind: 'library'; section: 'library' | 'catalog' | 'stats'; books: number }
+  | { kind: 'library'; section: 'library' | 'catalog' | 'stats' | 'notes'; books: number }
   | { kind: 'reading'; title: string; author: string; fraction: number; chapter?: string | null; since: number }
 
 const appStart = Date.now()
