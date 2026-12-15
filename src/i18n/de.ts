@@ -288,6 +288,12 @@ export const de: Messages = {
     hyphenate: 'Silbentrennung',
   },
 
+  dictionary: {
+    title: 'Wörterbuch',
+    notFound: (w: string) => `„${w}“ steht nicht im Wörterbuch.`,
+    lookUpWord: (w: string) => `„${w}“ nachschlagen`,
+  },
+
   highlight: {
     colors: {
       yellow: 'Gelb',
@@ -300,6 +306,7 @@ export const de: Messages = {
     underline: 'Unterstreichen',
     copy: 'Kopieren',
     searchInBook: 'Im Buch suchen',
+    lookUp: 'Im Wörterbuch nachschlagen',
     delete: 'Markierung löschen',
   },
 

@@ -223,6 +223,8 @@ other systems only in these cases:
 - **Catalog:** only when you open the catalog, search or download a book, it contacts the source you
   choose: Project Gutenberg, Wikisource / Wikimedia ([privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy))
   or the OPDS catalogs you add yourself.
+- **Dictionary:** only when you look a word up, that word is sent to Wiktionary / Wikimedia
+  ([privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy)).
 - **Discord:** if Discord is running on your computer, ReadIt tells the local Discord app which book you are
   reading and your progress, so it is shown on your Discord profile ([Discord Privacy Policy](https://discord.com/privacy)).
   It can be turned off, or limited to «Reading a book» without the title, in **Settings**.

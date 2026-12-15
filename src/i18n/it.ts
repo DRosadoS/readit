@@ -288,6 +288,12 @@ export const it: Messages = {
     hyphenate: 'Sillabazione',
   },
 
+  dictionary: {
+    title: 'Dizionario',
+    notFound: (w: string) => `“${w}” non è nel dizionario.`,
+    lookUpWord: (w: string) => `Cerca “${w}”`,
+  },
+
   highlight: {
     colors: {
       yellow: 'Giallo',
@@ -300,6 +306,7 @@ export const it: Messages = {
     underline: 'Sottolinea',
     copy: 'Copia',
     searchInBook: 'Cerca nel libro',
+    lookUp: 'Cerca nel dizionario',
     delete: 'Elimina evidenziazione',
   },
 
