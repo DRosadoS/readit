@@ -131,6 +131,18 @@ npm install
 npm run tauri dev             # opens the app with hot reload
 ```
 
+To try a change without touching your real library, run it with its own data directory
+(`%APPDATA%\com.readit.dev`) and its own database:
+
+```sh
+npm run tauri dev -- --config src-tauri/tauri.dev.conf.json
+```
+
+> [!WARNING]
+> A development build that adds a database migration changes the library of the installed app too, and an
+> older installed version can't open a library that has migrations it doesn't know. Use the command above
+> whenever the branch adds a migration.
+
 ### Useful commands
 
 | Command | What it does |
