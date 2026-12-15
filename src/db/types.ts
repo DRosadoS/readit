@@ -11,7 +11,9 @@ export interface Book {
   publisher: string | null
   description: string | null
   format: string
+  /** Relative to the app data directory: "library/<hash>.<format>". */
   file_path: string
+  /** Relative to the app data directory: "covers/<id>.jpg". */
   cover_path: string | null
   added_at: number
   last_opened_at: number | null

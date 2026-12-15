@@ -1,5 +1,6 @@
 import { convertFileSrc } from '@tauri-apps/api/core'
 import type { Book } from '../db/types'
+import { libraryPath } from './paths'
 
 // foliate-js decide el formato por el nombre/tipo (CBZ, FB2, FBZ) o por el contenido (EPUB, MOBI).
 const MIME: Record<string, string> = {
@@ -12,15 +13,15 @@ const MIME: Record<string, string> = {
   cbz: 'application/vnd.comicbook+zip',
 }
 
-/** Lee el libro de la biblioteca (asset protocol) y lo devuelve como File para foliate-js. */
+/** Lee el libro de la biblioteca (asset protocol) y lo devuelve como File para foliate-js. `path` es relativa (`library/…`). */
 export async function loadBookFile(path: string, format: string): Promise<File> {
-  const res = await fetch(convertFileSrc(path))
+  const res = await fetch(convertFileSrc(libraryPath(path)))
   if (!res.ok) throw new Error(`ERR:file_read:${res.status}`)
   const blob = await res.blob()
   return new File([blob], `book.${format}`, { type: MIME[format] ?? '' })
 }
 
-export const coverUrl = (book: Pick<Book, 'cover_path'>) => (book.cover_path ? convertFileSrc(book.cover_path) : null)
+export const coverUrl = (book: Pick<Book, 'cover_path'>) => (book.cover_path ? convertFileSrc(libraryPath(book.cover_path)) : null)
 
 /** Reduce la portada a un JPEG de como mucho 600 px de alto (sirve también para SVG). */
 export async function resizeCover(blob: Blob, maxHeight = 600): Promise<Uint8Array | null> {
