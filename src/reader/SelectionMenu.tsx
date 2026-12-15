@@ -1,4 +1,4 @@
-import { Copy, MessageSquareText, Search, Trash2, Underline } from 'lucide-react'
+import { BookA, Copy, MessageSquareText, Search, Trash2, Underline } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { HighlightColor, HighlightStyle } from '../db/types'
 import { useT } from '../i18n'
@@ -18,6 +18,7 @@ export function SelectionMenu({
   onNote,
   onCopy,
   onSearch,
+  onLookUp,
   onDelete,
 }: {
   rect: DOMRect
@@ -29,6 +30,7 @@ export function SelectionMenu({
   onNote(): void
   onCopy(): void
   onSearch?(): void
+  onLookUp?(): void
   onDelete?(): void
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -78,6 +80,11 @@ export function SelectionMenu({
       <button className={btn} title={t.highlight.copy} onClick={onCopy}>
         <Copy size={15} />
       </button>
+      {onLookUp && (
+        <button className={btn} title={t.highlight.lookUp} onClick={onLookUp}>
+          <BookA size={16} />
+        </button>
+      )}
       {onSearch && (
         <button className={btn} title={t.highlight.searchInBook} onClick={onSearch}>
           <Search size={15} />

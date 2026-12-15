@@ -288,6 +288,12 @@ export const fr: Messages = {
     hyphenate: 'Césure',
   },
 
+  dictionary: {
+    title: 'Dictionnaire',
+    notFound: (w: string) => `« ${w} » ne figure pas dans le dictionnaire.`,
+    lookUpWord: (w: string) => `Chercher « ${w} »`,
+  },
+
   highlight: {
     colors: {
       yellow: 'Jaune',
@@ -300,6 +306,7 @@ export const fr: Messages = {
     underline: 'Souligner',
     copy: 'Copier',
     searchInBook: 'Rechercher dans le livre',
+    lookUp: 'Chercher dans le dictionnaire',
     delete: 'Supprimer le surlignage',
   },
 

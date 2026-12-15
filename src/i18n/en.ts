@@ -289,6 +289,12 @@ export const en = {
     hyphenate: 'Hyphenation',
   },
 
+  dictionary: {
+    title: 'Dictionary',
+    notFound: (w: string) => `“${w}” isn't in the dictionary.`,
+    lookUpWord: (w: string) => `Look up “${w}”`,
+  },
+
   highlight: {
     colors: {
       yellow: 'Yellow',
@@ -301,6 +307,7 @@ export const en = {
     underline: 'Underline',
     copy: 'Copy',
     searchInBook: 'Search in the book',
+    lookUp: 'Look up in the dictionary',
     delete: 'Delete highlight',
   },
 

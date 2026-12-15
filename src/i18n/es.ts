@@ -288,6 +288,12 @@ export const es: Messages = {
     hyphenate: 'Separación silábica',
   },
 
+  dictionary: {
+    title: 'Diccionario',
+    notFound: (w: string) => `«${w}» no está en el diccionario.`,
+    lookUpWord: (w: string) => `Buscar «${w}»`,
+  },
+
   highlight: {
     colors: {
       yellow: 'Amarillo',
@@ -300,6 +306,7 @@ export const es: Messages = {
     underline: 'Subrayar con línea',
     copy: 'Copiar',
     searchInBook: 'Buscar en el libro',
+    lookUp: 'Buscar en el diccionario',
     delete: 'Eliminar subrayado',
   },
 
