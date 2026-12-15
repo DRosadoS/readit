@@ -82,6 +82,27 @@ export const pt: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Cópia de segurança',
+    intro: 'Uma cópia de segurança é um único ficheiro com os seus livros, capas, destaques, notas, coleções, estatísticas de leitura e definições. Guarde uma cópia numa pen USB ou na nuvem.',
+    createLabel: 'Faça uma cópia da sua biblioteca',
+    create: 'Criar cópia…',
+    lastBackup: (date: string) => `Última cópia: ${date}`,
+    neverBackedUp: 'Ainda não fez nenhuma cópia de segurança.',
+    restoreLabel: 'Restaurar uma cópia',
+    restoreHint: 'Adiciona o que falta a partir de um ficheiro de cópia. Nada do que já tem é eliminado ou substituído.',
+    restore: 'Restaurar…',
+    creating: 'A criar a cópia…',
+    restoring: 'A restaurar…',
+    saved: 'Cópia guardada.',
+    savedWithMissing: (n: number) => `Cópia guardada, mas faltavam ficheiros de livros no disco e não foram incluídos (${n}).`,
+    restoreTitle: 'Restaurar esta cópia?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Feita em ${date} com o ReadIt ${version} · Livros: ${books} · Destaques e marcadores: ${notes} · Coleções: ${collections} · Tamanho: ${size}. Só é adicionado o que falta: nada do que já tem é eliminado ou substituído. As suas definições também são restauradas.`,
+    restoreConfirm: 'Restaurar',
+    restored: (n: number) => `Cópia restaurada. Livros adicionados: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Pesquisar título ou autor',
     discover: 'Descobrir',
@@ -404,5 +425,7 @@ export const pt: Messages = {
     invalid_book_id: 'Identificador de livro inválido',
     outside_library: 'Caminho fora da biblioteca: {0}',
     file_read: 'Não foi possível ler o ficheiro do livro ({0})',
+    invalid_backup: 'Este ficheiro não é uma cópia de segurança do ReadIt válida',
+    backup_newer: 'Esta cópia foi feita com uma versão mais recente do ReadIt. Atualize a aplicação para a restaurar.',
   },
 }

@@ -82,6 +82,27 @@ export const fr: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Sauvegarde',
+    intro: 'Une sauvegarde est un fichier unique contenant vos livres, couvertures, surlignages, notes, collections, statistiques de lecture et réglages. Gardez-en une copie sur une clé USB ou dans le cloud.',
+    createLabel: 'Sauvegarder votre bibliothèque',
+    create: 'Créer une sauvegarde…',
+    lastBackup: (date: string) => `Dernière sauvegarde : ${date}`,
+    neverBackedUp: 'Vous n\'avez pas encore fait de sauvegarde.',
+    restoreLabel: 'Restaurer une sauvegarde',
+    restoreHint: 'Ajoute ce qui manque à partir d\'un fichier de sauvegarde. Rien de ce que vous avez déjà n\'est supprimé ni remplacé.',
+    restore: 'Restaurer…',
+    creating: 'Création de la sauvegarde…',
+    restoring: 'Restauration…',
+    saved: 'Sauvegarde enregistrée.',
+    savedWithMissing: (n: number) => `Sauvegarde enregistrée, mais des fichiers de livres manquaient sur le disque et n'ont pas été inclus (${n}).`,
+    restoreTitle: 'Restaurer cette sauvegarde ?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Créée le ${date} avec ReadIt ${version} · Livres : ${books} · Surlignages et signets : ${notes} · Collections : ${collections} · Taille : ${size}. Seul ce qui manque est ajouté : rien de ce que vous avez déjà n'est supprimé ni remplacé. Vos réglages sont également restaurés.`,
+    restoreConfirm: 'Restaurer',
+    restored: (n: number) => `Sauvegarde restaurée. Livres ajoutés : ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Rechercher un titre ou un auteur',
     discover: 'Découvrir',
@@ -404,5 +425,7 @@ export const fr: Messages = {
     invalid_book_id: 'Identifiant de livre non valide',
     outside_library: 'Chemin en dehors de la bibliothèque : {0}',
     file_read: 'Impossible de lire le fichier du livre ({0})',
+    invalid_backup: 'Ce fichier n\'est pas une sauvegarde ReadIt valide',
+    backup_newer: 'Cette sauvegarde a été créée avec une version plus récente de ReadIt. Mettez l\'application à jour pour la restaurer.',
   },
 }

@@ -83,6 +83,27 @@ export const en = {
     version: (version: string) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Backup',
+    intro: 'A backup is a single file with your books, covers, highlights, notes, collections, reading statistics and settings. Keep a copy on a USB drive or in your cloud storage.',
+    createLabel: 'Back up your library',
+    create: 'Create backup…',
+    lastBackup: (date: string) => `Last backup: ${date}`,
+    neverBackedUp: 'You haven\'t made a backup yet.',
+    restoreLabel: 'Restore a backup',
+    restoreHint: 'Adds what is missing from a backup file. Nothing you already have is deleted or replaced.',
+    restore: 'Restore…',
+    creating: 'Creating the backup…',
+    restoring: 'Restoring…',
+    saved: 'Backup saved.',
+    savedWithMissing: (n: number) => `Backup saved, but some book files were missing on disk and are not included (${n}).`,
+    restoreTitle: 'Restore this backup?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Made on ${date} with ReadIt ${version} · Books: ${books} · Highlights and bookmarks: ${notes} · Collections: ${collections} · Size: ${size}. Only what is missing is added: nothing you already have is deleted or replaced. Your settings are restored too.`,
+    restoreConfirm: 'Restore',
+    restored: (n: number) => `Backup restored. Books added: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Search title or author',
     discover: 'Discover',
@@ -407,6 +428,8 @@ export const en = {
     invalid_book_id: 'Invalid book identifier',
     outside_library: 'Path outside the library: {0}',
     file_read: "Couldn't read the book file ({0})",
+    invalid_backup: 'This file is not a valid ReadIt backup',
+    backup_newer: 'This backup was made with a newer version of ReadIt. Update the app to restore it.',
   },
 }
 

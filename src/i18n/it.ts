@@ -82,6 +82,27 @@ export const it: Messages = {
     version: (version) => `ReadIt ${version}`,
   },
 
+  backup: {
+    title: 'Backup',
+    intro: 'Un backup è un unico file con i tuoi libri, le copertine, le evidenziazioni, le note, le raccolte, le statistiche di lettura e le impostazioni. Conserva una copia su una chiavetta USB o nel cloud.',
+    createLabel: 'Fai il backup della tua libreria',
+    create: 'Crea backup…',
+    lastBackup: (date: string) => `Ultimo backup: ${date}`,
+    neverBackedUp: 'Non hai ancora fatto nessun backup.',
+    restoreLabel: 'Ripristina un backup',
+    restoreHint: 'Aggiunge ciò che manca da un file di backup. Niente di ciò che hai già viene eliminato o sostituito.',
+    restore: 'Ripristina…',
+    creating: 'Creazione del backup…',
+    restoring: 'Ripristino in corso…',
+    saved: 'Backup salvato.',
+    savedWithMissing: (n: number) => `Backup salvato, ma alcuni file di libri mancavano sul disco e non sono stati inclusi (${n}).`,
+    restoreTitle: 'Ripristinare questo backup?',
+    restoreMessage: ({ date, version, books, notes, collections, size }: { date: string; version: string; books: number; notes: number; collections: number; size: string }) =>
+      `Creato il ${date} con ReadIt ${version} · Libri: ${books} · Evidenziazioni e segnalibri: ${notes} · Raccolte: ${collections} · Dimensione: ${size}. Viene aggiunto solo ciò che manca: niente di ciò che hai già viene eliminato o sostituito. Anche le tue impostazioni vengono ripristinate.`,
+    restoreConfirm: 'Ripristina',
+    restored: (n: number) => `Backup ripristinato. Libri aggiunti: ${n}.`,
+  },
+
   sidebar: {
     searchPlaceholder: 'Cerca titolo o autore',
     discover: 'Scopri',
@@ -404,5 +425,7 @@ export const it: Messages = {
     invalid_book_id: 'Identificativo del libro non valido',
     outside_library: 'Percorso fuori dalla libreria: {0}',
     file_read: 'Impossibile leggere il file del libro ({0})',
+    invalid_backup: 'Questo file non è un backup di ReadIt valido',
+    backup_newer: 'Questo backup è stato creato con una versione più recente di ReadIt. Aggiorna l\'app per ripristinarlo.',
   },
 }

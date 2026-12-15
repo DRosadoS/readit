@@ -1,35 +1,15 @@
 import { getVersion } from '@tauri-apps/api/app'
 import { Check, Minus, Plus, RefreshCw } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { APP_THEME_ICONS } from '../app/ThemeMenu'
 import { Switch } from '../app/controls'
+import { BackupRows } from '../backup/BackupRows'
 import { reload as reloadCatalog, useCatalog } from '../catalog/store'
 import { languageName, LOCALES, useT, type Locale } from '../i18n'
 import { APP_THEMES } from '../lib/appTheme'
 import { GOAL_OPTIONS, stepGoal, useSettings } from '../stores/settings'
 import { useUpdate } from '../stores/update'
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-line bg-elevated/70">
-      <h2 className="px-5 pt-4 pb-1 text-[14px] font-semibold">{title}</h2>
-      <div className="divide-y divide-line">{children}</div>
-    </section>
-  )
-}
-
-/** Fila de ajuste: texto a la izquierda y el control a la derecha (o debajo, si `wide`). */
-function Row({ label, hint, children, wide }: { label: string; hint?: string; children: ReactNode; wide?: boolean }) {
-  return (
-    <div className={`px-5 py-3.5 ${wide ? 'space-y-3' : 'flex items-center justify-between gap-6'}`}>
-      <div className="min-w-0">
-        <div className="text-[13px]">{label}</div>
-        {hint && <p className="mt-0.5 text-[12px] leading-snug text-muted">{hint}</p>}
-      </div>
-      {children}
-    </div>
-  )
-}
+import { Row, Section } from './parts'
 
 /** Cambia el idioma de la app. Si el catálogo filtraba por el idioma anterior, lo acompaña. */
 function changeLanguage(next: Locale) {
@@ -178,6 +158,10 @@ export function SettingsView() {
               onChange={(v) => set('discordShowBook', v)}
             />
           </Row>
+        </Section>
+
+        <Section title={t.backup.title}>
+          <BackupRows />
         </Section>
 
         <Section title={t.settings.updates}>

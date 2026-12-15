@@ -1,3 +1,4 @@
+mod backup;
 mod discord;
 mod files;
 mod net;
@@ -74,6 +75,9 @@ pub fn run() {
             files::save_cover,
             files::delete_book_files,
             files::export_text,
+            backup::create_backup,
+            backup::open_backup,
+            backup::restore_backup_files,
             net::catalog_fetch,
             net::catalog_image,
             net::download_book,

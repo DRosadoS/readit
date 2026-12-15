@@ -97,7 +97,7 @@ Can be turned off in **Settings**.
 
 **Interface languages:** 🇬🇧 English (default) · 🇪🇸 Español · 🇩🇪 Deutsch · 🇫🇷 Français · 🇮🇹 Italiano · 🇵🇹 Português
 
-Plus: «Open with ReadIt» for `.epub` files, automatic updates, and light / dark interface themes.
+Plus: **backup and restore** of your whole library in a single file (**Settings → Backup**), «Open with ReadIt» for `.epub` files, automatic updates, and light / dark interface themes.
 
 ## ⬇️ Download
 
@@ -145,6 +145,7 @@ npm run tauri dev             # opens the app with hot reload
 ```
 src/
   app/        title bar, dialogs, toasts, root layout
+  backup/     backup and restore of the library
   catalog/    free book catalog (Gutenberg, Wikisource, OPDS)
   db/         SQLite access (tauri-plugin-sql)
   i18n/       interface translations

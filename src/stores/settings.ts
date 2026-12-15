@@ -69,6 +69,8 @@ export interface AppSettings {
   discordPresence: boolean
   /** Mostrar en Discord el título del libro y el progreso (si no, solo «Leyendo un libro»). */
   discordShowBook: boolean
+  /** When this computer last made a backup (ms), or null if it never did. */
+  lastBackupAt: number | null
 }
 
 const DEFAULTS: AppSettings = {
@@ -84,6 +86,7 @@ const DEFAULTS: AppSettings = {
   opdsCatalogs: [],
   discordPresence: true,
   discordShowBook: true,
+  lastBackupAt: null,
 }
 
 interface SettingsState extends AppSettings {
@@ -111,6 +114,7 @@ export const useSettings = create<SettingsState>((set, get) => ({
       opdsCatalogs: (stored.opdsCatalogs as OpdsCatalog[] | undefined) ?? DEFAULTS.opdsCatalogs,
       discordPresence: (stored.discordPresence as boolean | undefined) ?? DEFAULTS.discordPresence,
       discordShowBook: (stored.discordShowBook as boolean | undefined) ?? DEFAULTS.discordShowBook,
+      lastBackupAt: (stored.lastBackupAt as number | undefined) ?? DEFAULTS.lastBackupAt,
       loaded: true,
     })
   },
