@@ -1,3 +1,4 @@
+mod backup;
 mod discord;
 mod files;
 mod net;
@@ -27,12 +28,20 @@ fn take_pending_open(state: tauri::State<'_, PendingOpen>) -> Vec<String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let migrations = vec![Migration {
-        version: 1,
-        description: "esquema inicial",
-        sql: include_str!("../migrations/001_init.sql"),
-        kind: MigrationKind::Up,
-    }];
+    let migrations = vec![
+        Migration {
+            version: 1,
+            description: "esquema inicial",
+            sql: include_str!("../migrations/001_init.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 2,
+            description: "rutas relativas",
+            sql: include_str!("../migrations/002_relative_paths.sql"),
+            kind: MigrationKind::Up,
+        },
+    ];
 
     tauri::Builder::default()
         // Debe registrarse primero: si ya hay una instancia abierta, le pasa los
@@ -66,6 +75,9 @@ pub fn run() {
             files::save_cover,
             files::delete_book_files,
             files::export_text,
+            backup::create_backup,
+            backup::open_backup,
+            backup::restore_backup_files,
             net::catalog_fetch,
             net::catalog_image,
             net::download_book,

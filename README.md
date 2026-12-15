@@ -97,7 +97,7 @@ Can be turned off in **Settings**.
 
 **Interface languages:** 🇬🇧 English (default) · 🇪🇸 Español · 🇩🇪 Deutsch · 🇫🇷 Français · 🇮🇹 Italiano · 🇵🇹 Português
 
-Plus: «Open with ReadIt» for `.epub` files, automatic updates, and light / dark interface themes.
+Plus: **backup and restore** of your whole library in a single file (**Settings → Backup**), «Open with ReadIt» for `.epub` files, automatic updates, and light / dark interface themes.
 
 ## ⬇️ Download
 
@@ -131,6 +131,18 @@ npm install
 npm run tauri dev             # opens the app with hot reload
 ```
 
+To try a change without touching your real library, run it with its own data directory
+(`%APPDATA%\com.readit.dev`) and its own database:
+
+```sh
+npm run tauri dev -- --config src-tauri/tauri.dev.conf.json
+```
+
+> [!WARNING]
+> A development build that adds a database migration changes the library of the installed app too, and an
+> older installed version can't open a library that has migrations it doesn't know. Use the command above
+> whenever the branch adds a migration.
+
 ### Useful commands
 
 | Command | What it does |
@@ -145,6 +157,7 @@ npm run tauri dev             # opens the app with hot reload
 ```
 src/
   app/        title bar, dialogs, toasts, root layout
+  backup/     backup and restore of the library
   catalog/    free book catalog (Gutenberg, Wikisource, OPDS)
   db/         SQLite access (tauri-plugin-sql)
   i18n/       interface translations

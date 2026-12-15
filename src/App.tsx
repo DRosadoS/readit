@@ -16,6 +16,7 @@ import { useT } from './i18n'
 import { useLibrary } from './stores/library'
 import { useSettings } from './stores/settings'
 import { applyAppTheme } from './lib/appTheme'
+import { initPaths } from './lib/paths'
 import { startUpdateChecks } from './stores/update'
 
 const router = createHashRouter([
@@ -55,7 +56,7 @@ export function App() {
   }, [ready, error])
 
   useEffect(() => {
-    Promise.all([useSettings.getState().load(), useLibrary.getState().load()])
+    Promise.all([initPaths(), useSettings.getState().load(), useLibrary.getState().load()])
       .then(() => setReady(true))
       .catch((e) => setError(errorMessage(e)))
   }, [])
