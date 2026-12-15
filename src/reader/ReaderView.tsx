@@ -9,6 +9,8 @@ import { WindowControls } from '../app/WindowControls'
 import { deleteAnnotation, insertAnnotation, listAnnotations, updateAnnotation } from '../db/annotations'
 import { markOpened, updateProgress } from '../db/books'
 import type { Annotation, HighlightColor, HighlightStyle } from '../db/types'
+import { DictionaryPopover } from '../dictionary/DictionaryPopover'
+import { isLookupTerm } from '../dictionary/wiktionary'
 import { getT, useT } from '../i18n'
 import { loadBookFile } from '../lib/bookFile'
 import { errorMessage } from '../lib/format'
@@ -58,6 +60,7 @@ function Reader({ bookId }: { bookId: string }) {
   const [selection, setSelection] = useState<SelectionInfo | null>(null)
   const [activeAnnotation, setActiveAnnotation] = useState<AnnotationClick | null>(null)
   const [annotations, setAnnotations] = useState<Annotation[]>([])
+  const [lookup, setLookup] = useState<{ text: string; rect: DOMRect } | null>(null)
   const [finishedPrompt, setFinishedPrompt] = useState(false)
   const [atEnd, setAtEnd] = useState(false)
   const [chrome, setChrome] = useState(true)
@@ -78,12 +81,13 @@ function Reader({ bookId }: { bookId: string }) {
   const setLastColor = (c: HighlightColor) => useSettings.getState().set('highlightColor', c)
 
   // Estado más reciente para los manejadores de eventos del controlador (que se crean una vez)
-  const latest = useRef({ book, panel, selection, activeAnnotation, annotations, location, settings, pinned: false })
+  const latest = useRef({ book, panel, selection, activeAnnotation, lookup, annotations, location, settings, pinned: false })
   latest.current = {
     book,
     panel,
     selection,
     activeAnnotation,
+    lookup,
     annotations,
     location,
     settings,
@@ -274,7 +278,8 @@ function Reader({ bookId }: { bookId: string }) {
     }
     if (e.key === 'Escape') {
       if (ctrl?.closeFootnote()) return true
-      if (latest.current.selection) {
+      if (latest.current.lookup) setLookup(null)
+      else if (latest.current.selection) {
         ctrl?.deselect()
         setSelection(null)
       } else if (latest.current.activeAnnotation) setActiveAnnotation(null)
@@ -294,6 +299,7 @@ function Reader({ bookId }: { bookId: string }) {
         setLocation(detail)
         setSelection(null)
         setActiveAnnotation(null)
+        setLookup(null)
         ctrlRef.current?.closeFootnote()
         touch()
         hideChrome()
@@ -308,10 +314,13 @@ function Reader({ bookId }: { bookId: string }) {
       },
       selection(sel) {
         setSelection(sel)
-        if (sel) setActiveAnnotation(null)
+        if (!sel) return
+        setActiveAnnotation(null)
+        setLookup(null)
       },
       annotationClick(info) {
         setSelection(null)
+        setLookup(null)
         setActiveAnnotation(info)
       },
       pointerMove(_x, y) {
@@ -321,6 +330,10 @@ function Reader({ bookId }: { bookId: string }) {
       activity: touch,
       centerTap() {
         setActiveAnnotation(null)
+        if (latest.current.lookup) {
+          setLookup(null)
+          return
+        }
         if (!chromeRef.current) showChrome()
         else if (canHide()) setChrome(false)
       },
@@ -497,6 +510,15 @@ function Reader({ bookId }: { bookId: string }) {
             ctrlRef.current?.deselect()
             setSelection(null)
           }}
+          onLookUp={
+            isLookupTerm(sel.text)
+              ? () => {
+                  setLookup({ text: sel.text, rect: sel.rect })
+                  ctrlRef.current?.deselect()
+                  setSelection(null)
+                }
+              : undefined
+          }
           onSearch={() => {
             setSearchSeed(sel.text.slice(0, 80))
             setSelection(null)
@@ -530,6 +552,10 @@ function Reader({ bookId }: { bookId: string }) {
             void removeAnnotation(active.annotation)
           }}
         />
+      )}
+
+      {lookup && (
+        <DictionaryPopover text={lookup.text} rect={lookup.rect} language={book.language} onClose={() => setLookup(null)} />
       )}
 
       {finishedPrompt && book.status !== 'finished' && (

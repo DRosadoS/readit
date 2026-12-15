@@ -1,10 +1,11 @@
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { dailySeconds, perBookSeconds } from '../db/sessions'
 import { useT } from '../i18n'
 import { BookCover } from '../library/BookCover'
 import { formatMinutes } from '../lib/format'
+import { YearReviewView } from '../review/YearReviewView'
 import { useLibrary } from '../stores/library'
 import { GOAL_OPTIONS, stepGoal, useSettings } from '../stores/settings'
 import { DailyBars, GoalRing } from './charts'
@@ -30,7 +31,13 @@ function StatTile({ label, value, detail }: { label: string; value: string; deta
   )
 }
 
+/** Statistics; with `?year=` it shows the review of that year instead. */
 export function StatsView() {
+  const [params] = useSearchParams()
+  return params.has('year') ? <YearReviewView /> : <Overview />
+}
+
+function Overview() {
   const navigate = useNavigate()
   const t = useT()
   const books = useLibrary((s) => s.books)
@@ -71,9 +78,14 @@ export function StatsView() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="px-8 pt-7 pb-6">
-        <h1 className="font-display text-[28px] leading-tight font-semibold">{t.stats.title}</h1>
-        <p className="mt-0.5 text-[13px] text-muted">{t.stats.subtitle}</p>
+      <div className="flex items-end justify-between gap-4 px-8 pt-7 pb-6">
+        <div>
+          <h1 className="font-display text-[28px] leading-tight font-semibold">{t.stats.title}</h1>
+          <p className="mt-0.5 text-[13px] text-muted">{t.stats.subtitle}</p>
+        </div>
+        <button className="btn shrink-0" onClick={() => navigate(`/stats?year=${new Date().getFullYear()}`)}>
+          <Sparkles size={14} /> {t.year.open}
+        </button>
       </div>
 
       {stats && (
